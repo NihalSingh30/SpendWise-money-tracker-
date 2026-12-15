@@ -56,18 +56,15 @@ Route::post('/register', function (Request $request) {
         ->with('status', 'Form pendaftaran valid. Pada versi contoh ini, akun belum dibuat.');
 })->name('register.submit');
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->name('dashboard');
+$demoFinances = require resource_path('demo/finances.php');
 
-Route::get('/transactions', function () {
-    return view('transactions');
-})->name('transactions');
+Route::view('/welcome', 'landing')->name('welcome');
+Route::view('/dashboard', 'dashboard', $demoFinances)->name('dashboard');
+Route::view('/transactions', 'transactions', $demoFinances)->name('transactions');
+Route::view('/budget', 'budget', $demoFinances)->name('budget');
+Route::view('/analytics', 'analytics', $demoFinances)->name('analytics');
+Route::view('/spending-control', 'spending-control', $demoFinances)->name('spending-control');
 
 Route::get('/profile', function () {
     return view('profile');
 })->name('profile');
-
-Route::get('/budget', function () {
-    return view('budget');
-})->name('budget');

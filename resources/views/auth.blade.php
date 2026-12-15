@@ -5,19 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Masuk atau daftar untuk mencatat keuangan pribadi di SpendWise.">
     <title>{{ $register ? 'Daftar' : 'Masuk' }} — SpendWise</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @include('partials.theme-assets')
 </head>
 <body class="login-page">
     <header class="login-header">
-        <a class="brand" href="{{ route('login') }}">SpendWise</a>
-        <p>Catatan keuangan pribadi</p>
+        <a class="brand" href="{{ route('welcome') }}"><span class="brand-mark"><x-icon name="brand" /></span>SpendWise</a>
+        <div class="header-actions">
+            <a class="text-button" href="{{ route('welcome') }}">Tentang SpendWise</a>
+            @include('partials.theme-toggle')
+        </div>
     </header>
     <main class="login-main">
         <section class="login-intro" aria-labelledby="intro-title">
-            <p class="section-label">Pemasukan / Pengeluaran / Anggaran</p>
-            <h1 id="intro-title">Catatan uang,<br>bulan demi bulan.</h1>
+            <h1 id="intro-title">Keuanganmu,<br>lebih teratur.</h1>
             <p>Lihat transaksi, periksa sisa saldo, dan atur anggaran dalam satu tempat.</p>
-            <p class="login-period">September 2026</p>
+            <dl class="metric-card balance-card auth-preview" aria-label="Contoh ringkasan saldo">
+                <dt><span class="metric-icon"><x-icon name="wallet" /></span> Contoh saldo</dt>
+                <dd class="stat-value">Rp2.840.000</dd>
+                <dd class="stat-note"><span class="trend">+8,4%</span> dari bulan lalu</dd>
+            </dl>
         </section>
         <section class="login-panel" aria-labelledby="auth-title">
             <nav class="auth-switch" aria-label="Pilihan akses akun">
