@@ -1,10 +1,5 @@
 @props(['points', 'series', 'unit' => 'rupiah', 'heading' => 'Periode'])
 
-{{--
-    points: daftar titik berisi label, title, dan nilainya
-    series: [nama kolom nilai => teks], paling banyak dua. Contoh: ['expense' => 'Pengeluaran']
-    Nominal lengkap muncul saat batang diarahkan atau disentuh (lihat app.js), dan selalu ada di tabel.
---}}
 @php
     $highest = max(1, $points->max(fn ($point) => max(array_map(fn ($key) => $point->$key, array_keys($series)))));
     $isDense = $points->count() > 12;
@@ -34,7 +29,6 @@
                         <span class="bar series-{{ $index + 1 }}" style="height: {{ round($point->$key / $highest * 100, 2) }}%"></span>
                     @endforeach
                 </span>
-                {{-- Di grafik yang rapat, hanya sebagian tanggal yang ditulis. --}}
                 <span class="bar-label">{{ ! $isDense || $loop->first || $loop->iteration % 5 === 0 ? $point->label : '' }}</span>
             </li>
         @endforeach

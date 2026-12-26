@@ -6,9 +6,6 @@ use App\Models\Category;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 
-// Dipakai di dua tempat:
-// - /admin/categories: admin mengelola kategori bawaan (user_id kosong)
-// - /categories: user mengelola kategori pribadinya (user_id miliknya)
 class CategoryController extends Controller
 {
     public function index(Request $request)
@@ -16,7 +13,6 @@ class CategoryController extends Controller
         $categories = $this->owned($request)->withCount(['transactions', 'categoryBudgets'])
             ->orderBy('type')->orderBy('id')->get();
 
-        // User juga melihat kategori bawaan, tetapi tidak bisa mengubahnya.
         $defaults = $request->user()->isAdmin()
             ? collect()
             : Category::whereNull('user_id')->orderBy('id')->get()->groupBy('type');
@@ -35,7 +31,6 @@ class CategoryController extends Controller
 
     public function store(Request $request)
     {
-        // Budget hanya untuk kategori pengeluaran.
         if ($request->input('from') === 'budget') {
             $request->merge(['type' => 'expense']);
         }
@@ -44,7 +39,6 @@ class CategoryController extends Controller
         $category->user_id = $this->ownerId($request);
         $category->save();
 
-        // Kalau datang dari form budget atau transaksi, kembali ke sana dengan kategori ini terpilih.
         if ($backUrl = $this->returnUrl($request, $category)) {
             return redirect()->to($backUrl)
                 ->with('status', "Kategori {$category->name} sudah dibuat dan dipilih. Lanjutkan isiannya.");
@@ -83,8 +77,6 @@ class CategoryController extends Controller
         return $this->toIndex($request)->with('status', 'Kategori sudah dihapus.');
     }
 
-    // Alamat form asal, atau null kalau user membuka halaman ini dari menu Kategori.
-    // Nilai "from": budget, transaction (form baru), atau transaction-12 (ubah transaksi 12).
     private function returnUrl(Request $request, ?Category $category = null): ?string
     {
         $from = $request->input('from');
@@ -111,7 +103,6 @@ class CategoryController extends Controller
         return $request->user()->isAdmin() ? null : $request->user()->id;
     }
 
-    // Hanya kategori yang boleh diubah oleh akun ini. Selain itu dianggap tidak ada (404).
     private function owned(Request $request)
     {
         return Category::where('user_id', $this->ownerId($request));
@@ -134,13 +125,11 @@ class CategoryController extends Controller
 
     private function validated(Request $request, Category $category): array
     {
-        // Jenis dikunci setelah dipakai, supaya transaksi lama tetap cocok dengan kategorinya.
         $isLocked = $category->exists && $category->isUsed();
 
         $data = $request->validate([
             'type' => ['bail', 'required', Rule::in($isLocked ? [$category->type] : ['income', 'expense'])],
             'name' => ['bail', 'required', 'string', 'max:50', function ($attribute, $value, $fail) use ($request, $category) {
-                // Nama user juga tidak boleh sama dengan kategori bawaan. "makanan" dan "Makanan" dianggap sama.
                 $isTaken = Category::availableTo($this->ownerId($request))
                     ->where('type', $request->input('type'))
                     ->whereRaw('LOWER(name) = ?', [mb_strtolower($value)])
@@ -153,7 +142,6 @@ class CategoryController extends Controller
             }],
         ], $isLocked ? ['type.in' => 'Jenis tidak bisa diubah karena kategori sudah digunakan.'] : []);
 
-        // Penanda pengeluaran tetap hanya berlaku untuk pengeluaran.
         $data['is_fixed'] = $data['type'] === 'expense' && $request->boolean('is_fixed');
 
         return $data;

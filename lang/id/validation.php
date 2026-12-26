@@ -1,6 +1,5 @@
 <?php
 
-// Hanya aturan yang dipakai di project. Tambahkan di sini saat memakai aturan baru.
 return [
     'after_or_equal' => ':Attribute paling awal :date.',
     'before_or_equal' => ':Attribute paling akhir :date.',

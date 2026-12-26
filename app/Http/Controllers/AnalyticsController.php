@@ -26,7 +26,6 @@ class AnalyticsController extends Controller
         return view('analytics', compact('month', 'report', 'periods', 'period', 'points'));
     }
 
-    // Isi alamat seperti ?month=2026-12. Yang tidak valid atau belum terjadi diganti bulan ini.
     private function month(mixed $value): CarbonImmutable
     {
         $current = CarbonImmutable::today()->startOfMonth();

@@ -13,7 +13,6 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
             $table->unsignedBigInteger('amount');
-            // Bulan dan tahun kosong berarti budget pokok.
             $table->unsignedTinyInteger('month')->nullable();
             $table->unsignedSmallInteger('year')->nullable();
             $table->timestamps();
@@ -21,7 +20,6 @@ return new class extends Migration
             $table->unique(['user_id', 'month', 'year']);
         });
 
-        // Unique di atas tidak berlaku untuk nilai kosong, jadi budget pokok dijaga index ini.
         DB::statement('CREATE UNIQUE INDEX budgets_user_id_default_unique ON budgets (user_id) WHERE month IS NULL');
     }
 

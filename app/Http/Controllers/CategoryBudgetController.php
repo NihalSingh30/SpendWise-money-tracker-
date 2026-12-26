@@ -15,9 +15,8 @@ class CategoryBudgetController extends Controller
         $budget = $this->findBudget($request, $budgetId);
         $categoryBudget = new CategoryBudget;
         $scope = $budget->suggestedScope();
-        $selected = $request->integer('category'); // Dari tombol "Beri budget"
+        $selected = $request->integer('category');
 
-        // Kategori yang sudah punya budget tidak ditawarkan lagi.
         $categories = Category::availableTo($request->user()->id)
             ->where('type', 'expense')
             ->whereNotIn('id', $budget->categoryBudgets()->select('category_id'))
@@ -30,7 +29,6 @@ class CategoryBudgetController extends Controller
     {
         $budget = $this->findBudget($request, $budgetId);
 
-        // Kategori harus pengeluaran, bawaan atau milik user ini, dan belum punya budget bulan ini.
         $data = $this->validated($request, [
             'category_id' => [
                 'bail', 'required', 'integer',
@@ -70,7 +68,6 @@ class CategoryBudgetController extends Controller
         return redirect()->route('budgets.index')->with('status', "Budget {$categoryBudget->category->name} sudah dihapus.");
     }
 
-    // Dicari lewat user yang login dan hanya bulan ini. Selain itu dianggap tidak ada (404).
     private function findBudget(Request $request, string $id): Budget
     {
         return $request->user()->budgets()->current()->findOrFail($id);

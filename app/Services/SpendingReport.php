@@ -4,17 +4,13 @@ namespace App\Services;
 
 use App\Models\Category;
 use App\Models\User;
-use App\Support\Rupiah;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
-// Data untuk grafik di Dashboard dan halaman Analisis.
-// Database menjumlahkan transaksi per hari, lalu di sini dikelompokkan per minggu dan per bulan.
 class SpendingReport
 {
     private const MONTHS = 6;
 
-    // Isi: date, type, is_fixed, total
     private Collection $rows;
 
     public function __construct(private readonly User $user, public readonly CarbonImmutable $month)
@@ -39,8 +35,6 @@ class SpendingReport
         return $this->total('expense', $this->month, $this->month->endOfMonth());
     }
 
-    // ---- Isi grafik: label di bawah batang, nama lengkap, dan nilainya ----
-
     public function days(): Collection
     {
         return collect(range(1, $this->month->daysInMonth))->map(function ($day) {
@@ -50,7 +44,6 @@ class SpendingReport
         });
     }
 
-    // Minggu dihitung dari tanggal 1: 1–7, 8–14, 15–21, 22–28, lalu sisanya.
     public function weeks(): Collection
     {
         return collect(range(1, $this->month->daysInMonth, 7))->map(function ($first) {
@@ -70,9 +63,6 @@ class SpendingReport
         });
     }
 
-    // ---- Ringkasan bulan yang dipilih ----
-
-    // Kategori pengeluaran, yang terbesar di atas
     public function categories(): Collection
     {
         $inMonth = fn ($query) => $query->where('user_id', $this->user->id)
@@ -86,7 +76,6 @@ class SpendingReport
             ->where('total', '>', 0)->sortByDesc('total')->values();
     }
 
-    // Tagihan tidak dihitung, supaya hari membayar kos tidak selalu menjadi hari paling boros.
     public function busiestDay(): ?object
     {
         $days = $this->rows
@@ -97,7 +86,6 @@ class SpendingReport
         return $days->sortKeys()->sortByDesc('total')->first();
     }
 
-    // Bulan berjalan dibandingkan sampai tanggal yang sama, supaya adil.
     public function comparison(): object
     {
         $previous = $this->month->subMonth();

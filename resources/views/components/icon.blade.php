@@ -29,6 +29,12 @@
         @case('logout')
             <path d="M11 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h5m3-4 4-4-4-4m4 4H8"/>
             @break
+        @case('previous')
+            <path d="m14.5 6-6 6 6 6"/>
+            @break
+        @case('next')
+            <path d="m9.5 6 6 6-6 6"/>
+            @break
         @case('plus')
             <path d="M12 5v14M5 12h14"/>
             @break

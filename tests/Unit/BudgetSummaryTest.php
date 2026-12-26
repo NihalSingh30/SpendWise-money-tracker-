@@ -7,7 +7,6 @@ use Carbon\CarbonImmutable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-// Angka contoh A sampai D berasal dari requirement bagian 5.5. November 2026 punya 30 hari.
 class BudgetSummaryTest extends TestCase
 {
     public function test_example_a_without_bills(): void
@@ -69,7 +68,6 @@ class BudgetSummaryTest extends TestCase
 
     public static function purchases(): array
     {
-        // Sisa budget 750.000, tagihan belum dibayar 150.000, dana bebas 600.000, batas hari ini 40.000
         return [
             'pas batas hari ini' => [40000, 'Aman'],
             'sedikit di atas batas hari ini' => [40001, 'Pertimbangkan'],

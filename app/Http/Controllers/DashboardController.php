@@ -15,7 +15,6 @@ class DashboardController extends Controller
         $budget = $user->currentBudget();
         $summary = $budget ? BudgetSummary::for($budget) : null;
 
-        // Total semua waktu (untuk saldo) dan total bulan ini, dihitung dalam satu query.
         $totals = $user->transactions()
             ->selectRaw('type, SUM(amount) AS total, SUM(CASE WHEN transaction_date >= ? THEN amount ELSE 0 END) AS this_month', [today()->startOfMonth()->toDateString()])
             ->groupBy('type')->get()->keyBy('type');
@@ -23,7 +22,7 @@ class DashboardController extends Controller
         $income = (int) $totals->get('income')?->this_month;
         $expense = (int) $totals->get('expense')?->this_month;
         $balance = (int) $totals->get('income')?->total - (int) $totals->get('expense')?->total;
-        $previousBalance = $balance - $income + $expense; // Saldo sebelum bulan ini
+        $previousBalance = $balance - $income + $expense;
         $hasIncome = $totals->has('income');
 
         $transactions = $user->transactions()->withAggregate('category', 'name')

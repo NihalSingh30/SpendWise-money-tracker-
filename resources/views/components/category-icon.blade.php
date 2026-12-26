@@ -1,6 +1,5 @@
 @props(['name', 'type' => 'expense'])
 
-{{-- Ikon untuk kategori bawaan. Kategori lain memakai ikon label. --}}
 @php
     $icon = match (mb_strtolower($name)) {
         'makanan' => 'food',

@@ -42,7 +42,6 @@ class CategoryTest extends TestCase
         $this->post('/admin/categories', ['name' => 'makanan', 'type' => 'expense'])->assertSessionHasErrors('name');
         $this->post('/admin/categories', ['name' => '', 'type' => 'expense'])->assertSessionHasErrors('name');
         $this->post('/admin/categories', ['name' => 'Makanan', 'type' => 'income'])->assertSessionHasNoErrors();
-        // Menyimpan ulang nama sendiri tetap boleh
         $this->put("/admin/categories/{$food->id}", ['name' => 'MAKANAN', 'type' => 'expense'])->assertSessionHasNoErrors();
         $this->assertSame(2, Category::count());
     }
@@ -90,7 +89,6 @@ class CategoryTest extends TestCase
         $this->assertSame(['Makanan'], Category::pluck('name')->all());
     }
 
-    // Tidak bisa dihapus atau diganti jenisnya, tetapi namanya tetap bisa diubah.
     private function assertProtected(Category $category): void
     {
         $this->delete("/admin/categories/{$category->id}")->assertSessionHas('error');

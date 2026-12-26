@@ -1,6 +1,5 @@
 @props(['name', 'label', 'value' => null])
 
-{{-- Titik ribuan ditambahkan saat mengetik (lihat app.js) dan dibuang lagi oleh plainAmount() di Controller. --}}
 @php
     $value = old($name, $value);
     $value = is_numeric($value) && (int) $value == $value ? number_format((int) $value, 0, ',', '.') : $value;

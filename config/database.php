@@ -97,8 +97,6 @@ return [
             'prefix_indexes' => true,
             'search_path' => 'public',
             'sslmode' => env('DB_SSLMODE', 'prefer'),
-            // Koneksi dipakai ulang supaya tidak menyambung dari awal di setiap halaman.
-            // Tanpa prepare terpisah, tiap query cukup sekali bolak-balik ke server online.
             'options' => extension_loaded('pdo_pgsql') ? [
                 PDO::ATTR_PERSISTENT => (bool) env('DB_PERSISTENT', false),
                 PDO::PGSQL_ATTR_DISABLE_PREPARES => true,

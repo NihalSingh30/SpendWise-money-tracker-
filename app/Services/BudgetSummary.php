@@ -8,23 +8,16 @@ use App\Support\Rupiah;
 use Carbon\CarbonInterface;
 use Illuminate\Support\Collection;
 
-// Semua rumus budget ada di sini, sesuai requirement bagian 5 dan 6.
-// Tidak ada hasil yang disimpan ke database. Semuanya dihitung saat halaman dibuka.
 class BudgetSummary
 {
-    // Sebelum tanggal ini data belanja masih terlalu sedikit untuk diprediksi.
     public const PREDICTION_START_DAY = 8;
 
-    /**
-     * @param  Collection  $categories  Kategori pengeluaran dengan isi: name, is_fixed, spent, spent_today, limit
-     */
     public function __construct(
         public readonly int $budget,
         public readonly Collection $categories,
         private readonly CarbonInterface $today,
     ) {}
 
-    // Mengambil pengeluaran bulan ini per kategori dalam satu query.
     public static function for(Budget $budget): self
     {
         $spending = fn ($query, $from, $to) => $query->where('user_id', $budget->user_id)
@@ -53,8 +46,6 @@ class BudgetSummary
         return new self($budget->amount, $categories, today());
     }
 
-    // ---- Budget bulanan ----
-
     public function spent(): int
     {
         return $this->categories->sum('spent');
@@ -65,13 +56,11 @@ class BudgetSummary
         return $this->budget - $this->spent();
     }
 
-    // Bagian budget bulanan yang belum dibagi ke kategori
     public function unallocated(): int
     {
         return $this->budget - $this->categories->sum('limit');
     }
 
-    // Kategori yang punya budget. Yang paling perlu diperhatikan di atas, tagihan yang aman di bawah.
     public function budgetedCategories(): Collection
     {
         return $this->categories->where('limit', '>', 0)
@@ -83,7 +72,6 @@ class BudgetSummary
             ->values();
     }
 
-    // Kategori yang sudah dipakai belanja, tetapi belum diberi budget
     public function categoriesWithoutBudget(): Collection
     {
         return $this->categories->where('limit', 0)->where('spent', '>', 0)->sortByDesc('spent')->values();
@@ -94,47 +82,36 @@ class BudgetSummary
         return intdiv($this->today->day * 100, $this->today->daysInMonth);
     }
 
-    // ---- Batas harian ----
-
-    // Termasuk hari ini
     public function daysLeft(): int
     {
         return $this->today->daysInMonth - $this->today->day + 1;
     }
 
-    // Tagihan yang budgetnya sudah disiapkan tetapi belum dibayar. Uangnya disisihkan dulu.
     public function unpaidBills(): int
     {
         return $this->bills()->sum(fn ($category) => max($category->limit - $category->spent, 0));
     }
 
-    // Uang yang benar-benar bebas dibelanjakan sampai akhir bulan
     public function freeMoney(): int
     {
         return $this->remaining() - $this->unpaidBills();
     }
 
-    // Membayar tagihan tidak dihitung sebagai belanja hari ini.
     public function spentToday(): int
     {
         return $this->categories->where('is_fixed', false)->sum('spent_today');
     }
 
-    // Belanja hari ini ditambahkan kembali supaya batasnya tetap sepanjang hari.
     public function dailyLimit(): int
     {
         return $this->perDay($this->freeMoney() + $this->spentToday());
     }
 
-    // Negatif berarti batas hari ini sudah terlampaui.
     public function dailyLeft(): int
     {
         return $this->dailyLimit() - $this->spentToday();
     }
 
-    // ---- Prediksi akhir bulan ----
-
-    // Tagihan dihitung sekali. Hanya belanja harian yang dirata-ratakan. Kosong berarti data belum cukup.
     public function prediction(): ?int
     {
         if ($this->today->day < self::PREDICTION_START_DAY) {
@@ -146,8 +123,6 @@ class BudgetSummary
 
         return $bills + intdiv($dailySpending * $this->today->daysInMonth, $this->today->day);
     }
-
-    // ---- Cek belanja ----
 
     public function checkPurchase(int $price): object
     {
@@ -170,10 +145,6 @@ class BudgetSummary
         ];
     }
 
-    // ---- Peringatan ----
-
-    // Tingkat pemakaian budget: [kelas warna, teks, persen]
-    // Tagihan memang dibayar penuh, jadi baru diperingatkan kalau melebihi budgetnya.
     public static function status(int $used, int $limit, bool $isFixed = false): array
     {
         $percent = $limit > 0 ? $used * 100 / $limit : 0;
@@ -188,7 +159,6 @@ class BudgetSummary
         };
     }
 
-    // Daftar [kelas warna, teks], yang paling penting di atas
     public function warnings(): array
     {
         $warnings = [];
@@ -201,7 +171,6 @@ class BudgetSummary
             $warnings[] = $warning;
         }
 
-        // Tidak perlu diprediksi lagi kalau budgetnya memang sudah terlampaui.
         if ($this->remaining() >= 0 && $this->prediction() > $this->budget) {
             $warnings[] = ['careful', 'Prediksi total pengeluaran bulan ini '.Rupiah::format($this->prediction()).', melebihi budget '.Rupiah::format($this->budget).'.'];
         }
@@ -226,13 +195,11 @@ class BudgetSummary
         };
     }
 
-    // Kategori yang ditandai pengeluaran tetap
     private function bills(): Collection
     {
         return $this->categories->where('is_fixed', true);
     }
 
-    // Dibagi rata ke sisa hari, termasuk hari ini. Dibulatkan ke bawah.
     private function perDay(int $amount): int
     {
         return intdiv(max($amount, 0), $this->daysLeft());

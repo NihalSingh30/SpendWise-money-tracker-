@@ -70,7 +70,6 @@ class PersonalCategoryTest extends TestCase
             $this->delete("/categories/{$category->id}")->assertNotFound();
         }
 
-        // Admin juga tidak bisa mengubah kategori pribadi
         $this->actingAs($this->admin())->put("/admin/categories/{$friends->id}", $input)->assertNotFound();
         $this->delete("/admin/categories/{$friends->id}")->assertNotFound();
         $this->assertSame(['Laundry', 'Makanan'], Category::orderBy('name')->pluck('name')->all());
@@ -88,7 +87,6 @@ class PersonalCategoryTest extends TestCase
         $this->record($income)->assertSessionHasErrors('category_id');
         $this->assertSame(2, Transaction::count());
 
-        // Setelah dipakai, kategori pribadi tidak bisa dihapus
         $this->delete("/categories/{$own->id}")->assertSessionHas('error');
         $this->assertModelExists($own);
     }
@@ -120,7 +118,6 @@ class PersonalCategoryTest extends TestCase
                 ->assertSee("<option value=\"{$default->id}\" >Skincare</option>", false);
         }
 
-        // Transaksi lama tetap di kategori pribadinya.
         $this->assertSame($own->id, $this->user->transactions()->sole()->category_id);
     }
 
@@ -131,7 +128,6 @@ class PersonalCategoryTest extends TestCase
         $this->get('/categories')->assertSee('1 transaksi')->assertDontSee('ada budget')
             ->assertSee('Laundry masih dipakai (1 transaksi). Pindahkan transaksinya')->assertDontSee('Hapus budgetnya');
 
-        // Budget bulan ini dan budget pokok cukup tertulis "ada budget".
         $budget = $this->user->budgets()->create(['amount' => 1000000, 'month' => now()->month, 'year' => now()->year]);
         $budget->setCategory($own->id, 50000);
         $budget->copyTo(null, null);
@@ -156,7 +152,6 @@ class PersonalCategoryTest extends TestCase
     {
         $own = $this->personal($this->user, 'Skincare');
         $this->record($own);
-        // Transaksi dihapus lebih dulu, karena kategori yang masih dipakai dijaga database.
         $this->user->transactions()->delete();
         $this->user->delete();
 
@@ -187,11 +182,9 @@ class PersonalCategoryTest extends TestCase
         $formUrl = "/budgets/{$budget->id}/categories/create";
 
         $this->get($formUrl)->assertOk()->assertSee('Buat kategori baru')->assertSee('categories/create?from=budget');
-        // Tombol Batal juga kembali ke form budget.
         $this->get('/categories/create?from=budget')->assertOk()
             ->assertSee('Budget hanya untuk kategori pengeluaran')->assertSee('href="'.url($formUrl).'"', false);
 
-        // Jenisnya selalu pengeluaran, apa pun yang dikirim.
         $response = $this->post('/categories', ['name' => 'Skincare', 'type' => 'income', 'from' => 'budget']);
         $category = Category::firstWhere('name', 'Skincare');
         $this->assertSame('expense', $category->type);
@@ -210,7 +203,6 @@ class PersonalCategoryTest extends TestCase
         $this->get("/transactions/create?category={$income->id}")
             ->assertSee('value="income" checked', false)->assertSee('<option value="'.$income->id.'" selected>', false);
 
-        // Dari form ubah, kembali ke transaksi yang sama. Transaksinya baru berubah setelah disimpan.
         $this->record($this->food);
         $transaction = $this->user->transactions()->first();
         $this->post('/categories', ['name' => 'Katering', 'type' => 'expense', 'from' => "transaction-{$transaction->id}"])
@@ -220,12 +212,11 @@ class PersonalCategoryTest extends TestCase
 
     public function test_unknown_origin_goes_to_the_category_list(): void
     {
-        foreach (['https://contoh.test', 'transaction-x', ['budget'], 'budget'] as $i => $from) { // budget: user ini belum punya budget
+        foreach (['https://contoh.test', 'transaction-x', ['budget'], 'budget'] as $i => $from) {
             $this->post('/categories', ['name' => "Kategori $i", 'type' => 'expense', 'from' => $from])
                 ->assertRedirect(route('categories.index'));
         }
 
-        // Kategori milik orang lain tidak bisa dipilih lewat alamat.
         $friends = Category::forceCreate(['name' => 'Rahasia', 'type' => 'expense', 'user_id' => $this->friend->id]);
         $this->get("/transactions/create?category={$friends->id}")->assertOk()->assertDontSee('Rahasia');
     }

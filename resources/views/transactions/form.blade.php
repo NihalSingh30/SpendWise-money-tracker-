@@ -35,7 +35,7 @@
 
             <div class="form-actions">
                 <button class="button primary-button" type="submit">Simpan</button>
-                <a class="button" href="{{ session('transactions_url', route('transactions.index')) }}">Batal</a>
+                <a class="button" href="{{ session('transactions_url', route('transactions.calendar')) }}">Batal</a>
             </div>
         </form>
     </section>

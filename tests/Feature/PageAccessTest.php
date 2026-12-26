@@ -14,7 +14,7 @@ class PageAccessTest extends TestCase
 
     public static function userPages(): array
     {
-        return [['/dashboard'], ['/transactions'], ['/budgets'], ['/categories'], ['/analytics'], ['/spending-control']];
+        return [['/dashboard'], ['/transactions'], ['/transactions/calendar'], ['/budgets'], ['/categories'], ['/analytics'], ['/spending-control']];
     }
 
     public static function adminPages(): array

@@ -12,7 +12,6 @@ use App\Http\Controllers\SpendingController;
 use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
-// Id di alamat harus berupa angka. Selain itu dianggap halaman tidak ditemukan.
 Route::pattern('transaction', '[0-9]{1,18}');
 Route::pattern('category', '[0-9]{1,18}');
 Route::pattern('budget', '[0-9]{1,18}');
@@ -20,7 +19,6 @@ Route::pattern('categoryBudget', '[0-9]{1,18}');
 
 Route::view('/', 'landing')->name('home');
 
-// Hanya untuk yang belum login
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
@@ -28,7 +26,6 @@ Route::middleware('guest')->group(function () {
     Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
 });
 
-// User dan admin yang sudah login
 Route::middleware('auth')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
@@ -36,9 +33,9 @@ Route::middleware('auth')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
 
-// Halaman keuangan, hanya untuk role user
 Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('/transactions/calendar', [TransactionController::class, 'calendar'])->name('transactions.calendar');
     Route::resource('transactions', TransactionController::class);
     Route::resource('categories', CategoryController::class)->except('show');
     Route::resource('budgets', BudgetController::class)->only(['index', 'store', 'edit', 'update']);
@@ -52,7 +49,6 @@ Route::middleware(['auth', 'role:user'])->group(function () {
     Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics');
 });
 
-// Hanya untuk role admin
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     Route::get('/', [AdminController::class, 'index'])->name('dashboard');
     Route::get('/users', [AdminController::class, 'users'])->name('users');

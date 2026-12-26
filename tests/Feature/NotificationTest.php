@@ -53,7 +53,6 @@ class NotificationTest extends TestCase
             ->assertSee('terpakai kurang dari 1%')
             ->assertSeeInOrder(['Belum ada budget kategori', 'Tambah budget kategori', 'Belanja tanpa budget kategori', 'Rp23.000', 'Makanan', 'Beri budget']);
 
-        // Kategori dari tombol "Beri budget" langsung terpilih di form
         $this->get("/budgets/{$budget->id}/categories/create?category={$food->id}")->assertOk()
             ->assertSee('<option value="'.$food->id.'" selected>', false);
 

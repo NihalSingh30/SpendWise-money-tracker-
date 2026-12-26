@@ -42,7 +42,6 @@ class AnalyticsTest extends TestCase
         $this->record($this->food, 77000, '2026-07-01');
         $this->record($this->food, 88000, '2026-06-30');
 
-        // Data user lain tidak boleh ikut terhitung.
         $this->record($this->food, 5555555, '2026-12-08', User::factory()->create());
         $this->actingAs($this->user);
     }
@@ -70,7 +69,6 @@ class AnalyticsTest extends TestCase
         $report = $this->report('2026-12-01');
 
         $this->assertSame(['Tagihan' => 790000, 'Makanan' => 210000], $report->categories()->pluck('total', 'name')->all());
-        // Tanggal 5 paling besar, tetapi itu tagihan.
         $this->assertSame(['2026-12-08', 110000], [$report->busiestDay()->date->toDateString(), $report->busiestDay()->total]);
         $this->assertNull($this->report('2026-10-01')->busiestDay());
     }

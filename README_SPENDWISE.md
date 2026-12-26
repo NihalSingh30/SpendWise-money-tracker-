@@ -7,7 +7,7 @@ Aplikasi keuangan pribadi untuk mahasiswa: mencatat transaksi, mengatur budget, 
 | Halaman | Status |
 |---|---|
 | `/`, `/login`, `/register`, `/profile` | Selesai, memakai database |
-| `/transactions` (catat, ubah, hapus, cari, filter) | Selesai, memakai database |
+| `/transactions` (catat, ubah, hapus, cari, filter, kalender) | Selesai, memakai database |
 | `/categories` (kategori pribadi user) | Selesai, memakai database |
 | `/admin/categories` (kategori bawaan) | Selesai, memakai database |
 | `/admin` | Selesai, memakai database |

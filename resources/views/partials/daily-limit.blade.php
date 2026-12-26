@@ -21,7 +21,7 @@
                 <div><dt>Ditambah transaksi hari ini</dt><dd><x-rupiah :amount="$summary->spentToday()" /></dd></div>
             @endif
             @if ($summary->unpaidBills() > 0)
-                <div><dt>Disisihkan untuk tagihan</dt><dd><x-rupiah :amount="-$summary->unpaidBills()" /></dd></div>
+                <div><dt>Tagihan yang belum dibayar</dt><dd><x-rupiah :amount="-$summary->unpaidBills()" /></dd></div>
             @endif
             <div><dt>Dibagi sisa hari</dt><dd>{{ $summary->daysLeft() }} hari</dd></div>
             <div><dt>Batas hari ini</dt><dd><x-rupiah :amount="$limit" /></dd></div>

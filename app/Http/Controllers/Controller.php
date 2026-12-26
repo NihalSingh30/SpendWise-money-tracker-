@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 
 abstract class Controller
 {
-    // PostgreSQL membedakan huruf besar dan kecil, jadi email selalu disimpan dengan huruf kecil.
     protected function lowercaseEmail(Request $request): void
     {
         if (is_string($request->input('email'))) {
@@ -14,7 +13,6 @@ abstract class Controller
         }
     }
 
-    // Form menampilkan "25.000", sedangkan database menyimpan 25000.
     protected function plainAmount(Request $request, string $field = 'amount'): void
     {
         $amount = $request->input($field);

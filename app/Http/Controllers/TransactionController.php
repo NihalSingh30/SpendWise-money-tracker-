@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Transaction;
+use Carbon\CarbonImmutable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -11,7 +12,6 @@ use Illuminate\Validation\Rule;
 
 class TransactionController extends Controller
 {
-    // Pilihan urutan: [kolom, arah]
     private const SORTS = [
         'newest' => ['transaction_date', 'desc'],
         'oldest' => ['transaction_date', 'asc'],
@@ -24,7 +24,6 @@ class TransactionController extends Controller
         $filters = $this->filters($request);
         [$column, $direction] = self::SORTS[$filters['sort'] ?? 'newest'];
 
-        // withAggregate mengambil nama kategori dalam query yang sama (category_name).
         $transactions = $request->user()->transactions()
             ->withAggregate('category', 'name')
             ->when($filters['q'] ?? null, fn ($query, $q) => $query->whereLike('description', '%'.addcslashes($q, '\\%_').'%'))
@@ -37,13 +36,11 @@ class TransactionController extends Controller
             ->paginate(15)
             ->withQueryString();
 
-        // Halaman terakhir bisa kosong setelah isinya dihapus.
         if ($transactions->isEmpty() && $transactions->total() > 0) {
             return redirect()->to($transactions->url($transactions->lastPage()))->with('status', session('status'));
         }
 
-        // Diingat supaya user kembali ke daftar dan filter yang sama setelah mengubah atau menghapus.
-        $request->session()->put('transactions_url', $request->fullUrl());
+        $this->rememberView($request, 'list');
 
         $categories = $this->categories($request);
         $isFiltered = collect($filters)->except('sort')->filter()->isNotEmpty();
@@ -51,9 +48,39 @@ class TransactionController extends Controller
         return view('transactions.index', compact('transactions', 'categories', 'filters', 'isFiltered'));
     }
 
+    public function calendar(Request $request)
+    {
+        $date = $this->pastDate($request->query('date'), 'Y-m-d');
+        $month = ($date ?? $this->pastDate($request->query('month'), 'Y-m') ?? CarbonImmutable::today())->startOfMonth();
+
+        if ($month->isCurrentMonth()) {
+            $date ??= CarbonImmutable::today();
+        }
+
+        $days = $request->user()->transactions()
+            ->whereDate('transaction_date', '>=', $month)
+            ->whereDate('transaction_date', '<=', $month->endOfMonth())
+            ->groupBy('transaction_date', 'type')
+            ->selectRaw('transaction_date, type, SUM(amount) AS total')
+            ->get()
+            ->groupBy(fn ($row) => $row->transaction_date->day)
+            ->map(fn ($rows) => $rows->pluck('total', 'type')->map(fn ($total) => (int) $total));
+
+        $transactions = $date
+            ? $request->user()->transactions()->withAggregate('category', 'name')->whereDate('transaction_date', $date)->latest('id')->get()
+            : collect();
+
+        $this->rememberView($request, 'calendar');
+
+        return view('transactions.calendar', compact('month', 'date', 'days', 'transactions'));
+    }
+
     public function create(Request $request)
     {
-        $transaction = new Transaction(['type' => 'expense', 'transaction_date' => today()]);
+        $transaction = new Transaction([
+            'type' => 'expense',
+            'transaction_date' => $this->pastDate($request->query('date'), 'Y-m-d') ?? today(),
+        ]);
         $categories = $this->categories($request);
         $this->selectNewCategory($request, $transaction, $categories);
 
@@ -62,9 +89,13 @@ class TransactionController extends Controller
 
     public function store(Request $request)
     {
-        $request->user()->transactions()->create($this->validated($request));
+        $transaction = $request->user()->transactions()->create($this->validated($request));
 
-        return redirect()->route('transactions.index')->with('status', 'Transaksi sudah dicatat.');
+        $url = $request->session()->get('transactions_view') === 'list'
+            ? route('transactions.index')
+            : route('transactions.calendar', ['date' => $transaction->transaction_date->toDateString()]);
+
+        return redirect()->to($url)->with('status', 'Transaksi sudah dicatat.');
     }
 
     public function show(Request $request, string $id)
@@ -97,15 +128,28 @@ class TransactionController extends Controller
         return $this->toList($request)->with('status', 'Transaksi sudah dihapus.');
     }
 
-    // Dicari lewat user yang login, jadi transaksi milik orang lain dianggap tidak ada (404).
     private function findOwn(Request $request, string $id): Transaction
     {
         return $request->user()->transactions()->withAggregate('category', 'name')->findOrFail($id);
     }
 
+    private function rememberView(Request $request, string $view): void
+    {
+        $request->session()->put(['transactions_url' => $request->fullUrl(), 'transactions_view' => $view]);
+    }
+
+    private function pastDate(mixed $value, string $format): ?CarbonImmutable
+    {
+        $rule = "bail|required|string|date_format:{$format}|after_or_equal:2000-01-01|before_or_equal:today";
+
+        return Validator::make(['value' => $value], ['value' => $rule])->passes()
+            ? CarbonImmutable::createFromFormat("!{$format}", $value)
+            : null;
+    }
+
     private function toList(Request $request)
     {
-        return redirect()->to($request->session()->get('transactions_url', route('transactions.index')));
+        return redirect()->to($request->session()->get('transactions_url', route('transactions.calendar')));
     }
 
     private function categories(Request $request)
@@ -113,7 +157,6 @@ class TransactionController extends Controller
         return Category::availableTo($request->user()->id)->orderBy('id')->get()->groupBy('type');
     }
 
-    // Setelah membuat kategori dari form ini, kategorinya langsung terpilih. Belum disimpan ke transaksi.
     private function selectNewCategory(Request $request, Transaction $transaction, Collection $categories): void
     {
         if ($category = $categories->flatten()->firstWhere('id', $request->integer('category'))) {
@@ -126,7 +169,6 @@ class TransactionController extends Controller
     {
         $this->plainAmount($request);
 
-        // Kategori harus bawaan atau milik user ini, dan jenisnya sama dengan jenis transaksi.
         $isAvailable = Rule::exists('categories', 'id')
             ->where('type', $request->input('type'))
             ->where(fn ($query) => $query->whereNull('user_id')->orWhere('user_id', $request->user()->id));
@@ -140,7 +182,6 @@ class TransactionController extends Controller
         ]);
     }
 
-    // Isian filter yang tidak valid diabaikan, supaya alamat yang salah ketik tetap bisa dibuka.
     private function filters(Request $request): array
     {
         $rules = [

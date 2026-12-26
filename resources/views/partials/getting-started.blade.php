@@ -1,4 +1,3 @@
-{{-- Panduan untuk user baru. Hilang sendiri setelah budget dan transaksi pertama ada. --}}
 @php
     $steps = [
         ['done' => $hasBudget, 'title' => 'Atur budget dulu', 'text' => 'Isi batas pengeluaranmu untuk sebulan. Dari sini batas harian dihitung.', 'url' => route('budgets.index'), 'action' => 'Atur budget'],

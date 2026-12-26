@@ -35,7 +35,7 @@ class TransactionTest extends TestCase
         $this->get('/transactions/create')->assertOk()->assertSee('Makanan')->assertSee('value="2026-12-15"', false);
 
         $this->post('/transactions', $this->input(['amount' => '1.250.000']))
-            ->assertRedirect(route('transactions.index'))->assertSessionHas('status');
+            ->assertRedirect('/transactions/calendar?date=2026-12-15')->assertSessionHas('status');
 
         $transaction = $this->user->transactions()->sole();
         $this->assertSame(1250000, $transaction->amount);
@@ -100,7 +100,7 @@ class TransactionTest extends TestCase
         $this->get("/transactions/{$transaction->id}/edit")->assertOk()->assertSee('value="20.000"', false);
         $this->put("/transactions/{$transaction->id}", $this->input([
             'type' => 'income', 'category_id' => $this->allowance->id, 'amount' => '600.000', 'transaction_date' => '2026-12-10',
-        ]))->assertRedirect(route('transactions.index'));
+        ]))->assertRedirect(route('transactions.calendar'));
 
         $transaction->refresh();
         $this->assertSame(['income', 600000, $this->allowance->id], [$transaction->type, $transaction->amount, $transaction->category_id]);
@@ -111,7 +111,7 @@ class TransactionTest extends TestCase
         $transaction = $this->record();
 
         $this->get("/transactions/{$transaction->id}")->assertSee('tidak bisa dikembalikan');
-        $this->delete("/transactions/{$transaction->id}")->assertRedirect(route('transactions.index'));
+        $this->delete("/transactions/{$transaction->id}")->assertRedirect(route('transactions.calendar'));
         $this->assertModelMissing($transaction);
     }
 
@@ -131,7 +131,6 @@ class TransactionTest extends TestCase
         $this->get($list)->assertSee('>Belanja 1<', false);
         $this->put("/transactions/{$transactions[0]->id}", $this->input())->assertRedirect($list);
 
-        // Halaman 2 menjadi kosong, jadi user diarahkan ke halaman terakhir yang masih berisi.
         $this->followingRedirects()->delete("/transactions/{$transactions[0]->id}")
             ->assertSee('Transaksi sudah dihapus.')->assertSee('15 transaksi');
     }
@@ -172,7 +171,6 @@ class TransactionTest extends TestCase
         $this->assertList('sort=oldest', ['Kopi susu', 'Nasi goreng', 'Kiriman ibu']);
         $this->assertList('sort=highest', ['Kiriman ibu', 'Kopi susu', 'Nasi goreng']);
         $this->assertList('sort=lowest', ['Nasi goreng', 'Kopi susu', 'Kiriman ibu']);
-        // Isian yang tidak valid diabaikan
         $this->assertList('type=salah&category_id=abc&from=kemarin&sort=acak&q[]=x', ['Kiriman ibu', 'Nasi goreng', 'Kopi susu']);
 
         $this->get('/transactions?q=tidakada')->assertSee('Tidak ada transaksi yang cocok');
@@ -203,6 +201,48 @@ class TransactionTest extends TestCase
         $this->get('/transactions')->assertDontSee('<script>alert(1)</script>', false);
         $this->get('/transactions/abc')->assertNotFound();
         $this->get('/transactions/99999999999999999999')->assertNotFound();
+    }
+
+    public function test_calendar_shows_totals_per_day(): void
+    {
+        $this->record(['description' => 'Kopi susu', 'amount' => 23500, 'transaction_date' => '2026-12-10']);
+        $this->record(['description' => 'Nasi goreng', 'amount' => 20000, 'transaction_date' => '2026-12-10']);
+        $this->record(['description' => 'Kiriman ibu', 'amount' => 4000000, 'transaction_date' => '2026-12-10', 'type' => 'income', 'category_id' => $this->allowance->id]);
+        $this->record(['description' => 'Bulan lalu', 'amount' => 70000, 'transaction_date' => '2026-11-30']);
+        $this->record(['description' => 'Milik orang lain', 'amount' => 990000, 'transaction_date' => '2026-12-10'], User::factory()->create());
+
+        $response = $this->get('/transactions/calendar?date=2026-12-10')->assertOk()
+            ->assertSee('Desember 2026')
+            ->assertSee('Kamis, 10 Desember 2026, pemasukan Rp4.000.000, pengeluaran Rp43.500')
+            ->assertSee('+4 jt')->assertSee('−43,5 rb')
+            ->assertSee('3 transaksi')->assertSee('Kopi susu')->assertSee('Kiriman ibu')
+            ->assertDontSee('Bulan lalu')->assertDontSee('Milik orang lain')
+            ->assertSee('/transactions/create?date=2026-12-10', false);
+        $this->assertSame([10 => ['income' => 4000000, 'expense' => 43500]], $response->viewData('days')->map(fn ($day) => ['income' => $day['income'], 'expense' => $day['expense']])->all());
+
+        $response->assertSee('date=2026-12-15', false)->assertDontSee('date=2026-12-16', false)->assertDontSee('Bulan berikutnya');
+        $this->get('/transactions/calendar?month=2026-11')->assertSee('November 2026')->assertSee('−70 rb')->assertSee('Pilih tanggal')->assertSee('Bulan berikutnya');
+    }
+
+    public function test_calendar_opens_today_when_the_address_is_wrong(): void
+    {
+        foreach (['', '?date=kemarin', '?date=2026-02-31', '?date=2026-12-16', '?date=1999-12-31', '?date[]=x', '?month=2027-01', '?month=2026-13', '?month='] as $query) {
+            $this->get("/transactions/calendar{$query}")->assertOk()->assertSee('Selasa, 15 Desember 2026')->assertSee('Tidak ada transaksi di tanggal ini.');
+        }
+    }
+
+    public function test_user_returns_to_the_calendar_after_an_action(): void
+    {
+        $this->get('/transactions')->assertSeeInOrder(['Kalender', 'Daftar'])->assertSeeInOrder(['href="'.route('transactions.calendar').'"', 'aria-current="page"', 'Budget'], false);
+        $this->get('/transactions/calendar?date=2026-12-10');
+        $this->get('/transactions/create?date=2026-12-10')->assertSee('value="2026-12-10"', false)->assertSee('/transactions/calendar?date=2026-12-10', false);
+        $this->get('/transactions/create?date=2027-01-01')->assertSee('value="2026-12-15"', false);
+
+        $this->post('/transactions', $this->input(['transaction_date' => '2026-12-09']))->assertRedirect('/transactions/calendar?date=2026-12-09');
+        $this->delete('/transactions/'.$this->user->transactions()->sole()->id)->assertRedirect('/transactions/calendar?date=2026-12-10');
+
+        $this->get('/transactions');
+        $this->post('/transactions', $this->input())->assertRedirect('/transactions');
     }
 
     private function input(array $changes = []): array

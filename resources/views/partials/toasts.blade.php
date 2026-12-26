@@ -1,4 +1,3 @@
-{{-- Notifikasi setelah user melakukan aksi. Hilang sendiri, dan bisa ditutup lewat tombol X. --}}
 @php
     $failed = session('error');
     if (! $failed && $errors->any()) {

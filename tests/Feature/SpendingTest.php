@@ -20,7 +20,6 @@ class SpendingTest extends TestCase
     {
         parent::setUp();
 
-        // Contoh A di requirement: hari ke-16, budget 2.000.000, terpakai 1.250.000
         $this->travelTo('2026-11-16 10:00:00');
         $this->user = User::factory()->create();
         $this->food = Category::create(['name' => 'Makanan', 'type' => 'expense']);
@@ -51,7 +50,6 @@ class SpendingTest extends TestCase
             ->assertSeeInOrder(['Masih aman dibelanjakan hari ini', 'Rp50.000', 'Mau beli apa?'])
             ->assertDontSee('Prediksi total')->assertDontSee('Dari mana angka batasnya');
 
-        // Belum ada pemasukan, jadi saldo minus diberi penjelasan.
         $this->get('/dashboard')->assertSeeInOrder(['Saldo', '−Rp1.250.000', 'Saldomu minus karena belum ada pemasukan'])
             ->assertDontSee('Saldo bulan lalu');
     }
@@ -112,15 +110,14 @@ class SpendingTest extends TestCase
         $budget->setCategory($rent->id, 1000000);
 
         $this->get('/budgets')->assertSee('Belum dibayar, terpakai 0%')->assertDontSee('Perlu diperhatikan');
-        $this->get('/dashboard')->assertSeeTextInOrder(['Disisihkan untuk tagihan', '−Rp1.000.000']);
+        $this->get('/dashboard')->assertSeeTextInOrder(['Tagihan yang belum dibayar', '−Rp1.000.000']);
 
-        // Sisa budget cukup, tetapi sebagian disisihkan untuk tagihan. Alasannya harus tertulis.
         $this->followingRedirects()->post('/affordability', ['item' => 'Laptop', 'price' => '3.000.000'])
             ->assertSeeInOrder(['Tidak aman', 'yaitu', 'Rp2.750.000', 'Rp1.000.000', 'sudah disisihkan untuk tagihan']);
 
         $this->user->transactions()->create(['category_id' => $rent->id, 'type' => 'expense', 'amount' => 1000000, 'transaction_date' => '2026-11-16']);
         $this->get('/budgets')->assertSee('Sesuai budget, terpakai 100%')->assertDontSee('Budget Kos hampir habis');
-        $this->get('/dashboard')->assertDontSee('Disisihkan untuk tagihan');
+        $this->get('/dashboard')->assertDontSee('Tagihan yang belum dibayar');
     }
 
     private function spend(User $user, int $amount, string $date): void

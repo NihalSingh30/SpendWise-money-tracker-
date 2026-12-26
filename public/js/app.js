@@ -1,6 +1,4 @@
-// Interaksi sederhana, tanpa framework frontend.
 document.addEventListener('DOMContentLoaded', function () {
-    // Notifikasi hilang sendiri. Waktunya berhenti selama kursor atau fokus ada di atasnya.
     document.querySelectorAll('[data-toast]').forEach(function (toast) {
         let timer;
         function hide() {
@@ -20,7 +18,6 @@ document.addEventListener('DOMContentLoaded', function () {
         start();
     });
 
-    // Mode terang dan gelap. Pilihannya diingat di browser ini.
     document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
         function updateLabel() {
             const label = 'Ganti ke mode ' + (document.documentElement.dataset.theme === 'dark' ? 'terang' : 'gelap');
@@ -36,7 +33,6 @@ document.addEventListener('DOMContentLoaded', function () {
         updateLabel();
     });
 
-    // Tombol lihat/sembunyikan kata sandi
     document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
         const input = document.getElementById(button.getAttribute('aria-controls'));
         button.addEventListener('click', function () {
@@ -47,7 +43,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Menu samping di layar kecil
     const sidebar = document.querySelector('[data-sidebar]');
     if (sidebar) {
         const menuButton = document.querySelector('[data-sidebar-open]');
@@ -82,11 +77,9 @@ document.addEventListener('DOMContentLoaded', function () {
         window.matchMedia('(max-width: 760px)').addEventListener('change', closeSidebar);
     }
 
-    // Filter transaksi ditutup dulu di layar kecil
     const filter = document.querySelector('[data-filter]');
     if (filter && window.matchMedia('(max-width: 760px)').matches) { filter.open = false; }
 
-    // Dialog konfirmasi
     document.querySelectorAll('[data-modal-open]').forEach(function (button) {
         button.addEventListener('click', function () { document.getElementById(button.dataset.modalOpen).showModal(); });
     });
@@ -94,7 +87,6 @@ document.addEventListener('DOMContentLoaded', function () {
         button.addEventListener('click', function () { button.closest('dialog').close(); });
     });
 
-    // Angka lengkap grafik muncul di bawahnya saat batang diarahkan atau disentuh
     document.querySelectorAll('[data-chart]').forEach(function (chart) {
         const readout = chart.querySelector('[data-chart-readout]');
         chart.querySelectorAll('[data-chart-text]').forEach(function (bar) {
@@ -106,13 +98,11 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Titik ribuan pada isian rupiah: 25000 menjadi 25.000
     function formatAmount(value) {
         return value.replace(/,.*$/, '').replace(/\D/g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, '.');
     }
     document.querySelectorAll('[data-amount-input]').forEach(function (input) {
         input.addEventListener('input', function () {
-            // Posisi kursor dijaga dengan menghitung angka di sebelah kanannya.
             const digitsAfter = input.value.slice(input.selectionStart).replace(/\D/g, '').length;
             input.value = formatAmount(input.value);
             let position = input.value.length;
@@ -123,8 +113,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Isian form disimpan sementara saat user pergi membuat kategori, lalu dikembalikan.
-    // Dihapus kalau user ternyata membuka halaman lain.
     const draft = JSON.parse(sessionStorage.getItem('draft') || 'null');
     if (draft && draft.path === location.pathname) {
         const hasNewCategory = new URLSearchParams(location.search).has('category');
@@ -149,7 +137,6 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Tampilkan hanya bagian form yang sesuai dengan jenis (pengeluaran atau pemasukan)
     document.querySelectorAll('[data-type-form]').forEach(function (form) {
         const selects = Array.from(form.querySelectorAll('select')).map(function (select) {
             return { select: select, groups: Array.from(select.querySelectorAll('optgroup[data-for-type]')) };
@@ -174,7 +161,6 @@ document.addEventListener('DOMContentLoaded', function () {
         applyType();
     });
 
-    // Cegah data tersimpan dua kali saat tombol diklik berulang
     document.querySelectorAll('form[method="POST"]').forEach(function (form) {
         form.addEventListener('submit', function (event) {
             if (form.dataset.sent) { event.preventDefault(); }

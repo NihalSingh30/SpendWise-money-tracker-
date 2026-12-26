@@ -12,7 +12,6 @@ return new class extends Migration
             $table->id();
             $table->string('name');
             $table->enum('type', ['income', 'expense']);
-            // Pengeluaran tetap seperti kos: dihitung sekali dalam prediksi, tidak dirata-ratakan.
             $table->boolean('is_fixed')->default(false);
             $table->timestamps();
 

@@ -1,4 +1,3 @@
-{{-- Saldo bulan lalu + pemasukan - pengeluaran = saldo sekarang. --}}
 <x-stat-card label="Saldo" icon="balance">
     <p class="figure"><x-rupiah :amount="$balance" /></p>
     <dl class="cash-flow">

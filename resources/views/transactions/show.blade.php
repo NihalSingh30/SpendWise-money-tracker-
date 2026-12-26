@@ -6,7 +6,7 @@
     <header class="page-heading">
         <div>
             <h1>Detail transaksi</h1>
-            <p><a href="{{ session('transactions_url', route('transactions.index')) }}">Kembali ke daftar transaksi</a></p>
+            <p><a href="{{ session('transactions_url', route('transactions.calendar')) }}">Kembali ke transaksi</a></p>
         </div>
     </header>
 

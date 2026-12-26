@@ -24,7 +24,6 @@ class User extends Authenticatable
         'password',
     ];
 
-    // Sama dengan nilai awal di database, supaya akun baru langsung punya role.
     protected $attributes = ['role' => 'user'];
 
     /**
@@ -55,7 +54,6 @@ class User extends Authenticatable
         return $this->hasMany(Transaction::class);
     }
 
-    // Kategori pribadi, tidak termasuk kategori bawaan
     public function categories()
     {
         return $this->hasMany(Category::class);
@@ -71,7 +69,6 @@ class User extends Authenticatable
         return $this->budgets()->whereNull('month')->first();
     }
 
-    // Budget bulan ini. Di bulan baru, budget pokok disalin otomatis. Kosong kalau user belum pernah mengatur.
     public function currentBudget(): ?Budget
     {
         return $this->budgets()->current()->first()
@@ -83,13 +80,11 @@ class User extends Authenticatable
         return $this->role === 'admin';
     }
 
-    // Halaman pertama setelah login
     public function homeRoute(): string
     {
         return $this->isAdmin() ? 'admin.dashboard' : 'dashboard';
     }
 
-    // Dua huruf untuk avatar, misalnya "Raka Aditya" menjadi RA
     public function initials(): string
     {
         $words = array_slice(preg_split('/\s+/', trim($this->name)), 0, 2);

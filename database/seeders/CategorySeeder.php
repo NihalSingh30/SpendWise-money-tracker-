@@ -12,7 +12,6 @@ class CategorySeeder extends Seeder
         $expenses = ['Makanan', 'Transportasi', 'Pendidikan', 'Hiburan', 'Belanja', 'Tagihan', 'Kesehatan', 'Lainnya'];
         $incomes = ['Uang Saku', 'Penghasilan', 'Bonus/Hadiah', 'Lainnya'];
 
-        // firstOrCreate: aman dijalankan ulang tanpa menimpa perubahan admin.
         foreach ($expenses as $name) {
             Category::firstOrCreate(
                 ['name' => $name, 'type' => 'expense', 'user_id' => null],

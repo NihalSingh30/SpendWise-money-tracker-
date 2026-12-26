@@ -1,6 +1,5 @@
 @php
     $user = auth()->user();
-    // Di form transaksi tombol "Catat transaksi" tidak diperlukan.
     $isTransactionForm = request()->routeIs('transactions.create', 'transactions.edit');
 @endphp
 <!DOCTYPE html>

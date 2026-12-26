@@ -24,7 +24,6 @@ class AuthController extends Controller
             'password' => 'required|string',
         ]);
 
-        // Maksimal 5 percobaan gagal per menit supaya kata sandi tidak mudah ditebak.
         $key = 'login|'.$credentials['email'].'|'.$request->ip();
 
         if (RateLimiter::tooManyAttempts($key, 5)) {
@@ -61,7 +60,6 @@ class AuthController extends Controller
             'password' => 'required|string|min:8|max:72|confirmed',
         ]);
 
-        // Role tidak diambil dari form, jadi akun baru selalu menjadi user biasa.
         User::create($data);
 
         return redirect()->route('login')

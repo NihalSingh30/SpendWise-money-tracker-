@@ -12,7 +12,6 @@ class BudgetController extends Controller
     {
         $budget = $request->user()->currentBudget();
 
-        // Belum pernah mengatur budget: halaman langsung menampilkan form.
         if (! $budget) {
             return view('budgets.form', ['budget' => new Budget, 'scope' => 'onward']);
         }

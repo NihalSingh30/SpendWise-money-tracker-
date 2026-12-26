@@ -61,7 +61,6 @@ class BudgetTest extends TestCase
         $this->get('/dashboard')->assertOk();
         $this->get('/budgets')->assertOk()->assertSee('Budget Januari 2027')->assertSee('Rp800.000');
 
-        // Budget pokok, November, dan Januari
         $this->assertDatabaseCount('budgets', 3);
         $this->assertDatabaseCount('category_budgets', 3);
         $this->assertSame([[$this->food->id, 800000]], $this->split($this->user->currentBudget()));

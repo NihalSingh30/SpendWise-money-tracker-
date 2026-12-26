@@ -11,9 +11,10 @@
         <a class="button primary-button desktop-action" href="{{ route('transactions.create') }}"><x-icon name="plus" /> Catat transaksi</a>
     </header>
 
+    @include('transactions.view-tabs')
+
     <form class="card filter-form" action="{{ route('transactions.index') }}" method="GET" role="search">
         @php($activeCount = count(array_filter(Arr::except($filters, 'sort'))))
-        {{-- Terbuka di laptop. Di HP ditutup oleh app.js supaya daftarnya langsung terlihat. --}}
         <details open data-filter>
             <summary>Filter transaksi{{ $activeCount ? " ({$activeCount} aktif)" : '' }}</summary>
             <div class="filter-grid">

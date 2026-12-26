@@ -1,6 +1,5 @@
 @props(['legend', 'selected'])
 
-{{-- Elemen dengan data-for-type="expense" atau "income" di form yang sama ikut menyesuaikan pilihan ini (lihat app.js). --}}
 <fieldset>
     <legend>{{ $legend }}</legend>
     <div class="choice-group">

@@ -7,7 +7,6 @@ use App\Models\Transaction;
 use App\Models\User;
 use Illuminate\Http\Request;
 
-// Admin hanya melihat jumlah data, bukan nominal uang, transaksi, budget, atau kategori pribadi user.
 class AdminController extends Controller
 {
     private const ACTIVITY_DAYS = 14;
@@ -50,7 +49,6 @@ class AdminController extends Controller
         return view('admin.analytics', compact('userCount', 'transactionCount', 'categories', 'newUsers', 'newTransactions'));
     }
 
-    // Jumlah data baru per hari selama 14 hari terakhir. Hari tanpa data tetap ada dengan nilai 0.
     private function perDay($query)
     {
         $start = today()->subDays(self::ACTIVITY_DAYS - 1);

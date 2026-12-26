@@ -11,7 +11,6 @@ return new class extends Migration
         Schema::create('transactions', function (Blueprint $table) {
             $table->id();
             $table->foreignId('user_id')->constrained()->cascadeOnDelete();
-            // Kategori yang masih dipakai tidak bisa dihapus.
             $table->foreignId('category_id')->index()->constrained()->restrictOnDelete();
             $table->enum('type', ['income', 'expense']);
             $table->unsignedBigInteger('amount');

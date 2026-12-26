@@ -23,7 +23,6 @@ class Transaction extends Model
         return $this->belongsTo(Category::class);
     }
 
-    // Pengeluaran ditampilkan sebagai angka minus.
     public function signedAmount(): int
     {
         return $this->type === 'expense' ? -$this->amount : $this->amount;

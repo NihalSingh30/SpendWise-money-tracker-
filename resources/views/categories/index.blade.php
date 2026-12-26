@@ -39,7 +39,6 @@
                                     $hasBudget ? 'ada budget' : null,
                                 ]));
 
-                                // Penjelasan di dialog Hapus: apa yang perlu dilepas dulu
                                 $blocked = match (true) {
                                     $usage === '' => null,
                                     $isAdmin => "{$category->name} masih dipakai oleh user ({$usage}), jadi tidak bisa dihapus. Namanya tetap bisa diubah.",
@@ -74,21 +73,22 @@
             <header class="card-heading">
                 <div>
                     <h2>Kategori bawaan</h2>
-                    <p>Siap dipakai dan tidak bisa diubah.</p>
+                    <p>Sudah disediakan SpendWise dan langsung muncul saat kamu mencatat transaksi. Tidak perlu ditambahkan lagi.</p>
                 </div>
             </header>
-            <div class="card-grid default-categories">
-                @foreach (['expense' => 'Pengeluaran', 'income' => 'Pemasukan'] as $type => $label)
-                    <div>
-                        <h3>{{ $label }}</h3>
-                        <ul class="chip-list">
-                            @foreach ($defaults[$type] ?? [] as $category)
-                                <li @class(['chip', 'chip--income' => $category->type === 'income'])>{{ $category->name }}</li>
-                            @endforeach
-                        </ul>
-                    </div>
-                @endforeach
-            </div>
+            @foreach (['expense' => ['Pengeluaran', 'untuk uang yang keluar'], 'income' => ['Pemasukan', 'untuk uang yang masuk']] as $type => [$label, $note])
+                <div class="default-group">
+                    <h3>{{ $label }} <small>{{ $note }}</small></h3>
+                    <ul>
+                        @foreach ($defaults[$type] ?? [] as $category)
+                            <li>
+                                <x-category-icon :name="$category->name" :type="$category->type" />
+                                <span>{{ str_replace('/', "/\u{200B}", $category->name) }} @if ($category->is_fixed) <small>Pengeluaran tetap</small> @endif</span>
+                            </li>
+                        @endforeach
+                    </ul>
+                </div>
+            @endforeach
         </section>
     @endunless
 @endsection

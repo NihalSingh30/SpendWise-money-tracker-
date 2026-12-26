@@ -1,5 +1,4 @@
 @php
-    // Judul kelompok => [nama route, ikon, teks]
     $menu = $user->isAdmin()
         ? [
             '' => [['admin.dashboard', 'overview', 'Dashboard']],
@@ -8,7 +7,7 @@
         ]
         : [
             '' => [['dashboard', 'overview', 'Dashboard']],
-            'Keuangan' => [['transactions.index', 'transactions', 'Transaksi'], ['budgets.index', 'wallet', 'Budget'], ['categories.index', 'tag', 'Kategori']],
+            'Keuangan' => [['transactions.calendar', 'transactions', 'Transaksi'], ['budgets.index', 'wallet', 'Budget'], ['categories.index', 'tag', 'Kategori']],
             'Pantau' => [['analytics', 'chart', 'Analisis'], ['spending-control', 'cart', 'Cek belanja']],
             'Akun' => [['profile.edit', 'user', 'Profil']],
         ];
@@ -26,7 +25,7 @@
             @endif
             <ul>
                 @foreach ($links as [$route, $icon, $label])
-                    <li><a href="{{ route($route) }}" @if (request()->routeIs(str_replace('.index', '.*', $route))) aria-current="page" @endif><span class="menu-icon"><x-icon :name="$icon" /></span> {{ $label }}</a></li>
+                    <li><a href="{{ route($route) }}" @if (request()->routeIs(str_replace(['.index', '.calendar'], '.*', $route))) aria-current="page" @endif><span class="menu-icon"><x-icon :name="$icon" /></span> {{ $label }}</a></li>
                 @endforeach
             </ul>
         @endforeach

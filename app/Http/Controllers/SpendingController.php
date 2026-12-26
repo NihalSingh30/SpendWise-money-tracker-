@@ -12,7 +12,6 @@ class SpendingController extends Controller
         $budget = $request->user()->currentBudget();
         $summary = $budget ? BudgetSummary::for($budget) : null;
 
-        // Barang yang baru saja dicek. Hanya diingat sekali, tidak disimpan sebagai transaksi.
         $purchase = session('purchase');
         $result = $summary && $purchase ? $summary->checkPurchase($purchase['price']) : null;
 
