@@ -16,6 +16,12 @@ class Category extends Model
         return $this->belongsTo(User::class);
     }
 
+    // Teks di pilihan kategori. Penanda ini membedakan kategori pribadi yang namanya sama dengan kategori bawaan.
+    public function optionLabel(): string
+    {
+        return $this->user_id ? "{$this->name} (pribadi)" : $this->name;
+    }
+
     // Kategori bawaan ditambah kategori pribadi milik user ini
     public function scopeAvailableTo($query, ?int $userId)
     {

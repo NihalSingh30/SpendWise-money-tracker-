@@ -12,6 +12,7 @@
         <form class="dialog-actions" action="{{ $action }}" method="POST">
             @csrf
             @method('DELETE')
+            {{ $fields ?? '' }}
             <button class="button" type="button" data-modal-close>Batal</button>
             <button class="button danger-button danger-button--solid" type="submit">Ya, hapus</button>
         </form>

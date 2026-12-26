@@ -15,12 +15,12 @@ abstract class Controller
     }
 
     // Form menampilkan "25.000", sedangkan database menyimpan 25000.
-    protected function plainAmount(Request $request): void
+    protected function plainAmount(Request $request, string $field = 'amount'): void
     {
-        $amount = $request->input('amount');
+        $amount = $request->input($field);
 
         if (is_string($amount) && preg_match('/^\d{1,3}(\.\d{3})+$/', $amount)) {
-            $request->merge(['amount' => str_replace('.', '', $amount)]);
+            $request->merge([$field => str_replace('.', '', $amount)]);
         }
     }
 }

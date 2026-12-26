@@ -1,0 +1,112 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\User;
+use App\Services\BudgetSummary;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class SpendingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    private User $user;
+
+    private Category $food;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        // Contoh A di requirement: hari ke-16, budget 2.000.000, terpakai 1.250.000
+        $this->travelTo('2026-11-16 10:00:00');
+        $this->user = User::factory()->create();
+        $this->food = Category::create(['name' => 'Makanan', 'type' => 'expense']);
+        $this->user->budgets()->create(['amount' => 2000000, 'month' => 11, 'year' => 2026]);
+        $this->spend($this->user, 1250000, '2026-11-01');
+        $this->actingAs($this->user);
+    }
+
+    public function test_dashboard_shows_numbers_from_the_database(): void
+    {
+        $income = Category::create(['name' => 'Gaji', 'type' => 'income']);
+        foreach (['2026-10-31' => 500000, '2026-11-02' => 3000000] as $date => $amount) {
+            $this->user->transactions()->create(['category_id' => $income->id, 'type' => 'income', 'amount' => $amount, 'transaction_date' => $date]);
+        }
+
+        $this->get('/dashboard')->assertOk()
+            ->assertSeeInOrder(['Masih aman dibelanjakan hari ini', 'Rp50.000'])
+            ->assertSee('Prediksi akhir bulan Rp2.343.750, melebihi budget Rp2.000.000.')
+            ->assertSeeInOrder(['Sisa budget bulan ini', 'Rp750.000', 'Hati-hati, terpakai 62%', 'Bulan sudah berjalan 53%'])
+            ->assertSeeInOrder(['Saldo', 'Rp2.250.000', 'Pemasukan bulan ini', 'Rp3.000.000', 'Pengeluaran bulan ini', 'Rp1.250.000']);
+    }
+
+    public function test_only_this_month_and_this_user_are_counted(): void
+    {
+        $this->spend($this->user, 111, '2026-10-31');
+        $this->spend(User::factory()->create(), 222, '2026-11-10');
+        $this->spend($this->user, 30000, '2026-11-16');
+
+        $summary = BudgetSummary::for($this->user->currentBudget());
+
+        $this->assertSame([1280000, 30000], [$summary->spent(), $summary->spentToday()]);
+        $this->assertSame([50000, 20000], [$summary->dailyLimit(), $summary->dailyLeft()]);
+    }
+
+    public function test_last_day_of_the_month_is_counted(): void
+    {
+        $this->travelTo('2026-11-30 23:30:00');
+        $this->spend($this->user, 50000, '2026-11-30');
+
+        $this->assertSame(1300000, BudgetSummary::for($this->user->currentBudget())->spent());
+    }
+
+    public function test_exceeded_daily_limit_is_shown(): void
+    {
+        $this->spend($this->user, 80000, '2026-11-16');
+
+        $this->get('/dashboard')->assertSeeInOrder(['Batas hari ini terlampaui', 'Rp30.000']);
+        $this->get('/budgets')->assertSee('Batas hari ini terlampaui Rp30.000');
+    }
+
+    public function test_purchase_check_shows_the_result_without_saving(): void
+    {
+        $this->followingRedirects()->post('/affordability', ['item' => 'Sepatu <b>', 'price' => '300.000'])->assertOk()
+            ->assertSee('Sepatu <b>')
+            ->assertSee('Pertimbangkan')
+            ->assertSeeInOrder(['Bagian dari sisa budget', '40%', 'Rp450.000', 'Rp30.000'])
+            ->assertSee('belum dicatat sebagai transaksi');
+
+        $this->assertDatabaseCount('transactions', 1);
+        $this->get('/spending-control')->assertOk()->assertDontSee('Pertimbangkan');
+    }
+
+    public function test_invalid_purchase_is_rejected(): void
+    {
+        $this->post('/affordability', ['item' => '', 'price' => '0'])
+            ->assertSessionHasErrors(['item' => 'Nama barang wajib diisi.', 'price' => 'Harga harus lebih dari 0.']);
+        $this->post('/affordability', ['item' => 'Sepatu', 'price' => 'mahal'])->assertSessionHasErrors('price');
+    }
+
+    public function test_paid_bill_is_not_a_warning(): void
+    {
+        $rent = Category::create(['name' => 'Kos', 'type' => 'expense', 'is_fixed' => true]);
+        $budget = $this->user->currentBudget();
+        $budget->update(['amount' => 5000000]);
+        $budget->setCategory($rent->id, 1000000);
+
+        $this->get('/budgets')->assertSee('Belum dibayar, terpakai 0%')->assertDontSee('Perlu diperhatikan');
+        $this->get('/dashboard')->assertSeeTextInOrder(['Rp1.000.000', 'sudah disisihkan']);
+
+        $this->user->transactions()->create(['category_id' => $rent->id, 'type' => 'expense', 'amount' => 1000000, 'transaction_date' => '2026-11-16']);
+        $this->get('/budgets')->assertSee('Sesuai budget, terpakai 100%')->assertDontSee('Budget Kos hampir habis');
+        $this->get('/dashboard')->assertDontSee('sudah disisihkan');
+    }
+
+    private function spend(User $user, int $amount, string $date): void
+    {
+        $user->transactions()->create(['category_id' => $this->food->id, 'type' => 'expense', 'amount' => $amount, 'transaction_date' => $date]);
+    }
+}

@@ -25,7 +25,11 @@ return [
 
     'custom' => [
         'amount' => ['min' => 'Jumlah harus lebih dari 0.'],
-        'category_id' => ['exists' => 'Pilih kategori yang sesuai dengan jenis transaksinya.'],
+        'category_id' => [
+            'exists' => 'Pilih kategori yang sesuai dengan jenis transaksinya.',
+            'unique' => 'Kategori ini sudah punya budget bulan ini.',
+        ],
+        'price' => ['min' => 'Harga harus lebih dari 0.'],
         'transaction_date' => ['before_or_equal' => 'Tanggal tidak boleh di masa depan.'],
     ],
 
@@ -35,8 +39,11 @@ return [
         'current_password' => 'kata sandi saat ini',
         'description' => 'deskripsi',
         'email' => 'email',
+        'item' => 'nama barang',
         'name' => 'nama',
         'password' => 'kata sandi',
+        'price' => 'harga',
+        'scope' => 'pilihan berlaku',
         'transaction_date' => 'tanggal',
         'type' => 'jenis',
     ],

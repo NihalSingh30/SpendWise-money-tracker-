@@ -103,6 +103,41 @@ class PersonalCategoryTest extends TestCase
         $this->assertSame(2, Category::where('name', 'Laundry')->count());
     }
 
+    public function test_personal_category_is_marked_when_admin_adds_the_same_name_later(): void
+    {
+        $own = $this->personal($this->user, 'Skincare');
+        $this->record($own);
+
+        $this->actingAs($this->admin())->post('/admin/categories', ['name' => 'Skincare', 'type' => 'expense'])->assertSessionHasNoErrors();
+        $default = Category::where('name', 'Skincare')->whereNull('user_id')->sole();
+
+        $this->actingAs($this->user);
+        $budget = $this->user->budgets()->create(['amount' => 1000000, 'month' => now()->month, 'year' => now()->year]);
+
+        foreach (['/transactions/create', '/transactions', "/budgets/{$budget->id}/categories/create"] as $url) {
+            $this->get($url)->assertOk()
+                ->assertSee("<option value=\"{$own->id}\" >Skincare (pribadi)</option>", false)
+                ->assertSee("<option value=\"{$default->id}\" >Skincare</option>", false);
+        }
+
+        // Transaksi lama tetap di kategori pribadinya.
+        $this->assertSame($own->id, $this->user->transactions()->sole()->category_id);
+    }
+
+    public function test_usage_is_shown_simply_with_what_to_release_first(): void
+    {
+        $own = $this->personal($this->user, 'Laundry');
+        $this->record($own);
+        $this->get('/categories')->assertSee('1 transaksi')->assertDontSee('ada budget')
+            ->assertSee('Laundry masih dipakai (1 transaksi). Pindahkan transaksinya')->assertDontSee('Hapus budgetnya');
+
+        // Budget bulan ini dan budget pokok cukup tertulis "ada budget".
+        $budget = $this->user->budgets()->create(['amount' => 1000000, 'month' => now()->month, 'year' => now()->year]);
+        $budget->setCategory($own->id, 50000);
+        $budget->copyTo(null, null);
+        $this->get('/categories')->assertSee('1 transaksi, ada budget')->assertDontSee('2 budget')->assertSee('Hapus budgetnya di halaman Budget');
+    }
+
     public function test_owner_from_the_form_is_ignored(): void
     {
         $this->post('/categories', ['name' => 'Laundry', 'type' => 'expense', 'user_id' => $this->friend->id]);

@@ -67,7 +67,7 @@ class CategoryTest extends TestCase
         ]);
 
         $this->assertProtected($category);
-        $this->get('/admin/categories')->assertSee('Makanan masih dipakai di 1 transaksi.')->assertDontSee('Ya, hapus');
+        $this->get('/admin/categories')->assertSee('Makanan masih dipakai oleh user (1 transaksi), jadi tidak bisa dihapus.')->assertDontSee('Ya, hapus');
     }
 
     public function test_category_used_by_a_budget_is_protected(): void

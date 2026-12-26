@@ -32,8 +32,21 @@
                     <tbody>
                         @foreach ($categories as $category)
                             @php
-                                $usage = collect(['transaksi' => $category->transactions_count, 'budget' => $category->category_budgets_count])
-                                    ->filter()->map(fn ($count, $label) => "{$count} {$label}")->join(' dan ');
+                                $hasTransactions = $category->transactions_count > 0;
+                                $hasBudget = $category->category_budgets_count > 0;
+                                $usage = implode(', ', array_filter([
+                                    $hasTransactions ? number_format($category->transactions_count, 0, ',', '.').' transaksi' : null,
+                                    $hasBudget ? 'ada budget' : null,
+                                ]));
+
+                                // Penjelasan di dialog Hapus: apa yang perlu dilepas dulu
+                                $blocked = match (true) {
+                                    $usage === '' => null,
+                                    $isAdmin => "{$category->name} masih dipakai oleh user ({$usage}), jadi tidak bisa dihapus. Namanya tetap bisa diubah.",
+                                    default => "{$category->name} masih dipakai ({$usage})."
+                                        .($hasTransactions ? ' Pindahkan transaksinya ke kategori lain, atau hapus transaksinya.' : '')
+                                        .($hasBudget ? ' Hapus budgetnya di halaman Budget dengan pilihan "Bulan ini dan seterusnya". Kategori yang pernah punya budget di bulan yang sudah lewat tetap disimpan sebagai riwayat.' : ''),
+                                };
                             @endphp
                             <tr>
                                 <th scope="row">{{ $category->name }}</th>
@@ -43,7 +56,7 @@
                                     <div class="row-actions">
                                         <x-edit-link :href="route($routePrefix.'.edit', $category)" :title="'Ubah kategori '.$category->name" />
                                         <x-delete-button :id="'delete-category-'.$category->id" :action="route($routePrefix.'.destroy', $category)" :title="'Hapus kategori '.$category->name"
-                                            :blocked="$usage ? $category->name.' masih dipakai di '.$usage.'. Kategori baru bisa dihapus setelah tidak dipakai lagi.' : null">
+                                            :blocked="$blocked">
                                             Kategori ini tidak akan muncul lagi di pilihan {{ $isAdmin ? 'semua user' : 'kategorimu' }}.
                                         </x-delete-button>
                                     </div>

@@ -43,7 +43,6 @@
             <a class="button primary-button" href="{{ route('transactions.create') }}"><x-icon name="plus" /> Catat transaksi</a>
         </div>
     @endunless
-    <p class="toast" role="status" aria-live="polite" data-toast></p>
     <script src="{{ asset('js/app.js') }}" defer></script>
 </body>
 </html>

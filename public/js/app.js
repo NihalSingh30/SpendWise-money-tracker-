@@ -1,18 +1,5 @@
 // Interaksi sederhana, tanpa framework frontend.
 document.addEventListener('DOMContentLoaded', function () {
-    const toast = document.querySelector('[data-toast]');
-    let toastTimer;
-
-    function showToast(message) {
-        toast.textContent = message;
-        toast.classList.add('show');
-        clearTimeout(toastTimer);
-        toastTimer = setTimeout(function () {
-            toast.classList.remove('show');
-            toast.textContent = '';
-        }, 3500);
-    }
-
     // Tombol lihat/sembunyikan kata sandi
     document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
         const input = document.getElementById(button.getAttribute('aria-controls'));
@@ -21,18 +8,6 @@ document.addEventListener('DOMContentLoaded', function () {
             input.type = visible ? 'text' : 'password';
             button.setAttribute('aria-pressed', String(visible));
             button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^\S+/, visible ? 'Sembunyikan' : 'Tampilkan'));
-        });
-    });
-
-    // Form contoh yang belum menyimpan data. Hapus saat fiturnya dibuat.
-    document.querySelectorAll('[data-demo-form]').forEach(function (form) {
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-            const dialog = form.closest('dialog');
-            if (dialog) {
-                dialog.close();
-            }
-            showToast('Ini masih contoh, datanya belum disimpan.');
         });
     });
 
@@ -77,6 +52,18 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     document.querySelectorAll('[data-modal-close]').forEach(function (button) {
         button.addEventListener('click', function () { button.closest('dialog').close(); });
+    });
+
+    // Angka lengkap grafik muncul di bawahnya saat batang diarahkan atau disentuh
+    document.querySelectorAll('[data-chart]').forEach(function (chart) {
+        const readout = chart.querySelector('[data-chart-readout]');
+        chart.querySelectorAll('[data-chart-text]').forEach(function (bar) {
+            bar.addEventListener('pointerenter', function () {
+                chart.querySelectorAll('.active').forEach(function (other) { other.classList.remove('active'); });
+                bar.classList.add('active');
+                readout.textContent = bar.dataset.chartText;
+            });
+        });
     });
 
     // Titik ribuan pada isian rupiah: 25000 menjadi 25.000

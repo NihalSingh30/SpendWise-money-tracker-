@@ -4,7 +4,7 @@
     @if (isset($categories[$type]))
         <optgroup label="{{ $label }}" data-for-type="{{ $type }}">
             @foreach ($categories[$type] as $category)
-                <option value="{{ $category->id }}" @selected((string) $selected === (string) $category->id)>{{ $category->name }}</option>
+                <option value="{{ $category->id }}" @selected((string) $selected === (string) $category->id)>{{ $category->optionLabel() }}</option>
             @endforeach
         </optgroup>
     @endif

@@ -66,6 +66,18 @@ class User extends Authenticatable
         return $this->hasMany(Budget::class);
     }
 
+    public function defaultBudget(): ?Budget
+    {
+        return $this->budgets()->whereNull('month')->first();
+    }
+
+    // Budget bulan ini. Di bulan baru, budget pokok disalin otomatis. Kosong kalau user belum pernah mengatur.
+    public function currentBudget(): ?Budget
+    {
+        return $this->budgets()->current()->first()
+            ?? $this->defaultBudget()?->copyTo(now()->month, now()->year);
+    }
+
     public function isAdmin(): bool
     {
         return $this->role === 'admin';

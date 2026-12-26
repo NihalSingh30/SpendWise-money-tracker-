@@ -11,14 +11,19 @@ Aplikasi keuangan pribadi untuk mahasiswa: mencatat transaksi, mengatur budget, 
 | `/categories` (kategori pribadi user) | Selesai, memakai database |
 | `/admin/categories` (kategori bawaan) | Selesai, memakai database |
 | `/admin` | Ringkasan jumlah total, memakai database |
-| `/dashboard`, `/budgets` | Tampilan selesai, angkanya masih contoh |
-| `/analytics`, `/spending-control`, `/admin/users`, `/admin/analytics` | Belum dibuat |
+| `/budgets` (budget bulanan dan per kategori) | Selesai, memakai database |
+| `/spending-control` (batas harian, prediksi, Cek belanja) | Selesai, memakai database |
+| `/dashboard` | Selesai, memakai database |
+| `/analytics` (grafik pengeluaran dan perbandingan) | Selesai, memakai database |
+| `/admin/users`, `/admin/analytics` | Selesai, memakai database |
 
 ## Susunan kode
 
 - `resources/views/layouts/app.blade.php`: kerangka halaman setelah login. Menunya ada di `partials/sidebar.blade.php`.
 - `resources/views/layouts/guest.blade.php`: kerangka halaman publik.
 - `app/Http/Controllers/TransactionController.php` dan `CategoryController.php`: pola CRUD yang bisa dicontoh untuk fitur berikutnya.
+- `app/Services/BudgetSummary.php`: semua rumus budget, batas harian, prediksi, peringatan, dan Cek belanja.
+- `app/Services/SpendingReport.php`: data grafik dan halaman Analisis.
 - `resources/views/components/`: bagian yang dipakai berulang, seperti status budget, format rupiah, dan input form.
 - `public/css/app.css`: semua gaya. Warna utama diatur di bagian `:root`.
 - `role:user` dan `role:admin` di `routes/web.php`: pembatas halaman menurut role.
