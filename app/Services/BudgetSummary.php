@@ -152,6 +152,7 @@ class BudgetSummary
         return match (true) {
             $percent > 100 => ['over', 'Terlampaui', $percent],
             $isFixed => ['safe', $used > 0 ? 'Sesuai budget' : 'Belum dibayar', $percent],
+            $percent >= 100 => ['almost', 'Sudah habis', $percent],
             $percent >= 80 => ['almost', 'Hampir habis', $percent],
             $percent >= 60 => ['careful', 'Hati-hati', $percent],
             $percent >= 50 => ['watch', 'Mulai waspada', $percent],
@@ -190,7 +191,7 @@ class BudgetSummary
 
         return match ($level) {
             'over' => [$level, "{$name} terlampaui ".Rupiah::format($used - $limit).'.'],
-            'almost' => [$level, "{$name} hampir habis, tersisa ".Rupiah::format($limit - $used).'.'],
+            'almost' => [$level, $used === $limit ? "{$name} sudah habis." : "{$name} hampir habis, tersisa ".Rupiah::format($limit - $used).'.'],
             default => null,
         };
     }

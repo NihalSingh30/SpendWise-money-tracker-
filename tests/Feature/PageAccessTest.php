@@ -91,7 +91,7 @@ class PageAccessTest extends TestCase
 
     public function test_budget_status_follows_the_agreed_limits(): void
     {
-        $limits = [49 => 'Aman', 50 => 'Mulai waspada', 60 => 'Hati-hati', 80 => 'Hampir habis', 100 => 'Hampir habis', 101 => 'Terlampaui'];
+        $limits = [49 => 'Aman', 50 => 'Mulai waspada', 60 => 'Hati-hati', 80 => 'Hampir habis', 100 => 'Sudah habis', 101 => 'Terlampaui'];
 
         foreach ($limits as $used => $label) {
             $this->blade('<x-budget-status :used="$used" :limit="100" />', ['used' => $used])

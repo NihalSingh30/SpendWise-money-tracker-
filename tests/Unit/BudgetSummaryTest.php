@@ -98,9 +98,9 @@ class BudgetSummaryTest extends TestCase
 
     public function test_status_follows_the_agreed_limits(): void
     {
-        $labels = array_map(fn ($used) => BudgetSummary::status($used, 1000)[1], [0, 499, 500, 599, 600, 799, 800, 1000, 1001]);
+        $labels = array_map(fn ($used) => BudgetSummary::status($used, 1000)[1], [0, 499, 500, 599, 600, 799, 800, 999, 1000, 1001]);
 
-        $this->assertSame(['Aman', 'Aman', 'Mulai waspada', 'Mulai waspada', 'Hati-hati', 'Hati-hati', 'Hampir habis', 'Hampir habis', 'Terlampaui'], $labels);
+        $this->assertSame(['Aman', 'Aman', 'Mulai waspada', 'Mulai waspada', 'Hati-hati', 'Hati-hati', 'Hampir habis', 'Hampir habis', 'Sudah habis', 'Terlampaui'], $labels);
     }
 
     public function test_warnings(): void
@@ -110,6 +110,9 @@ class BudgetSummaryTest extends TestCase
             $this->category('Makanan', 300000, limit: 700000),
         ]);
         $this->assertSame([], $calm->warnings());
+
+        $empty = $this->summary(31, 100000, [$this->category('Makanan', 100000, limit: 100000)]);
+        $this->assertSame(['Budget bulan ini sudah habis.', 'Budget Makanan sudah habis.'], array_column($empty->warnings(), 1));
 
         $busy = $this->summary(16, 1000000, [
             $this->category('Makanan', 750000, today: 100000, limit: 700000),
