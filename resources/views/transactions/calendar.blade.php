@@ -4,19 +4,22 @@
 
 @php
     $today = today();
+    $createUrl = route('transactions.create', $date ? ['date' => $date->toDateString()] : []);
     $income = $days->sum(fn ($day) => $day['income'] ?? 0);
     $expense = $days->sum(fn ($day) => $day['expense'] ?? 0);
     $before = $month->dayOfWeekIso - 1;
     $after = (7 - ($before + $month->daysInMonth) % 7) % 7;
 @endphp
 
+@section('create-url', $createUrl)
+
 @section('content')
     <header class="page-heading">
         <div>
             <h1>Transaksi</h1>
-            <p>Klik tanggal untuk melihat transaksinya.</p>
+            <p>Klik tanggal untuk melihat atau mencatat transaksi di tanggal itu.</p>
         </div>
-        <a class="button primary-button desktop-action" href="{{ route('transactions.create') }}"><x-icon name="plus" /> Catat transaksi</a>
+        <a class="button primary-button desktop-action" href="{{ $createUrl }}"><x-icon name="plus" /> Catat transaksi</a>
     </header>
 
     @include('transactions.view-tabs')
@@ -76,7 +79,6 @@
                         <h2 id="day-title">{{ $date->translatedFormat('l, j F Y') }}</h2>
                         <p>{{ $transactions->isEmpty() ? 'Tidak ada transaksi di tanggal ini.' : $transactions->count().' transaksi' }}</p>
                     </div>
-                    <a class="button" href="{{ route('transactions.create', ['date' => $date->toDateString()]) }}"><x-icon name="plus" /> Catat di tanggal ini</a>
                 </header>
                 @if ($transactions->isNotEmpty())
                     <ul class="day-list">

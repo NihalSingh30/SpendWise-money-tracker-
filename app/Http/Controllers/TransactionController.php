@@ -26,7 +26,12 @@ class TransactionController extends Controller
 
         $transactions = $request->user()->transactions()
             ->withAggregate('category', 'name')
-            ->when($filters['q'] ?? null, fn ($query, $q) => $query->whereLike('description', '%'.addcslashes($q, '\\%_').'%'))
+            ->when($filters['q'] ?? null, function ($query, $q) {
+                $keyword = '%'.addcslashes($q, '\\%_').'%';
+
+                $query->where(fn ($query) => $query->whereLike('description', $keyword)
+                    ->orWhereHas('category', fn ($query) => $query->whereLike('name', $keyword)));
+            })
             ->when($filters['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
             ->when($filters['category_id'] ?? null, fn ($query, $id) => $query->where('category_id', $id))
             ->when($filters['from'] ?? null, fn ($query, $from) => $query->whereDate('transaction_date', '>=', $from))

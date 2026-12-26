@@ -164,6 +164,8 @@ class TransactionTest extends TestCase
 
         $this->assertList('', ['Kiriman ibu', 'Nasi goreng', 'Kopi susu']);
         $this->assertList('q=KOPI', ['Kopi susu']);
+        $this->assertList('q=makan', ['Nasi goreng', 'Kopi susu']);
+        $this->assertList('q=makan&from=2026-12-05', ['Nasi goreng']);
         $this->assertList('type=income', ['Kiriman ibu']);
         $this->assertList("category_id={$this->food->id}", ['Nasi goreng', 'Kopi susu']);
         $this->assertList('from=2026-12-05&to=2026-12-10', ['Kiriman ibu', 'Nasi goreng']);
@@ -175,7 +177,7 @@ class TransactionTest extends TestCase
 
         $this->get('/transactions?q=tidakada')->assertSee('Tidak ada transaksi yang cocok');
         $this->get('/transactions?type=income&from=2026-12-01&sort=oldest')->assertSee('Filter transaksi (2 aktif)');
-        $this->get('/transactions')->assertSeeInOrder(['Filter transaksi', 'Jenis', 'Kategori', 'Dari tanggal', 'Sampai tanggal', 'Urutkan', 'Cari deskripsi', 'Terapkan']);
+        $this->get('/transactions')->assertSeeInOrder(['Filter transaksi', 'Jenis', 'Kategori', 'Dari tanggal', 'Sampai tanggal', 'Urutkan', 'Cari transaksi', 'Terapkan']);
     }
 
     public function test_list_is_paginated_and_keeps_the_filter(): void
@@ -217,7 +219,8 @@ class TransactionTest extends TestCase
             ->assertSee('+4 jt')->assertSee('−43,5 rb')
             ->assertSee('3 transaksi')->assertSee('Kopi susu')->assertSee('Kiriman ibu')
             ->assertDontSee('Bulan lalu')->assertDontSee('Milik orang lain')
-            ->assertSee('/transactions/create?date=2026-12-10', false);
+            ->assertDontSee('Catat di tanggal ini');
+        $this->assertSame(2, substr_count($response->getContent(), 'href="'.route('transactions.create', ['date' => '2026-12-10']).'"'));
         $this->assertSame([10 => ['income' => 4000000, 'expense' => 43500]], $response->viewData('days')->map(fn ($day) => ['income' => $day['income'], 'expense' => $day['expense']])->all());
 
         $response->assertSee('date=2026-12-15', false)->assertDontSee('date=2026-12-16', false)->assertDontSee('Bulan berikutnya');

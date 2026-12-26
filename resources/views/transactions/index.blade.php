@@ -43,7 +43,7 @@
                         @endforeach
                     </select>
                 </div>
-                <div class="field filter-search"><label for="q">Cari deskripsi (opsional)</label><input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="255" placeholder="Contoh: makan siang"></div>
+                <div class="field filter-search"><label for="q">Cari transaksi</label><input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="255" placeholder="Contoh: makan siang atau Transportasi"></div>
                 <button class="button primary-button" type="submit">Terapkan</button>
             </div>
         </details>

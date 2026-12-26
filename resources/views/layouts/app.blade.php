@@ -34,7 +34,7 @@
 
     @unless ($user->isAdmin() || $isTransactionForm)
         <div class="mobile-action">
-            <a class="button primary-button" href="{{ route('transactions.create') }}"><x-icon name="plus" /> Catat transaksi</a>
+            <a class="button primary-button" href="@yield('create-url', route('transactions.create'))"><x-icon name="plus" /> Catat transaksi</a>
         </div>
     @endunless
     <script src="{{ asset('js/app.js') }}" defer></script>

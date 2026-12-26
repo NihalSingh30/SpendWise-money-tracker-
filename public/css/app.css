@@ -403,7 +403,6 @@ a.calendar-day:focus-visible { outline-offset: -3px; }
 .calendar-amount.income-text { font-weight: 500; }
 .calendar-detail { scroll-margin-top: 45vh; }
 .calendar-detail > p { margin-top: 6px; color: var(--muted); }
-.calendar-detail .card-heading { align-items: stretch; flex-direction: column; }
 .day-list { margin-top: 18px; }
 .day-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px 12px; padding: 14px 0; border-top: 1px solid var(--line); }
 .day-list li:last-child { padding-bottom: 0; }
