@@ -1,7 +1,6 @@
 *.log
 .DS_Store
 .env
-.env.example
 .spendwise-backups/
 .env.backup
 .env.production
@@ -21,6 +20,7 @@
 /storage/*.key
 /storage/pail
 /vendor
+/bootstrap/cache/*.php
 Homestead.json
 Homestead.yaml
 Thumbs.db
