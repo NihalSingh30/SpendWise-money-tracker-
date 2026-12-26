@@ -1,73 +1,49 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\AdminController;
+use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\ProfileController;
+use App\Http\Controllers\TransactionController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (Request $request) {
-    return view('auth', [
-        'register' => $request->query('mode') === 'register',
-    ]);
-})->name('login');
+// Id di alamat harus berupa angka. Selain itu dianggap halaman tidak ditemukan.
+Route::pattern('transaction', '[0-9]{1,18}');
+Route::pattern('category', '[0-9]{1,18}');
 
-// Form masih berupa demo, mengikuti halaman dashboard dan transaksi.
-Route::post('/login', function (Request $request) {
-    $validator = validator($request->all(), [
-        'email' => 'required|email|max:255',
-        'password' => 'required|string|max:255',
-    ], [
-        'email.required' => 'Isi alamat email.',
-        'email.email' => 'Gunakan alamat email yang valid.',
-        'password.required' => 'Isi kata sandi.',
-    ]);
+Route::view('/', 'landing')->name('home');
 
-    if ($validator->fails()) {
-        return redirect()->route('login')
-            ->withErrors($validator)
-            ->withInput($request->only('email', 'remember'));
-    }
+// Hanya untuk yang belum login
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+    Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
+    Route::get('/register', [AuthController::class, 'showRegister'])->name('register');
+    Route::post('/register', [AuthController::class, 'register'])->name('register.submit');
+});
 
-    return redirect()->route('dashboard');
-})->name('login.submit');
+// User dan admin yang sudah login
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
+    Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+});
 
-Route::post('/register', function (Request $request) {
-    $validator = validator($request->all(), [
-        'name' => 'required|string|max:100',
-        'email' => 'required|email|max:255',
-        'password' => 'required|string|min:8|max:255|confirmed',
-        'password_confirmation' => 'required|string|max:255',
-    ], [
-        'name.required' => 'Isi nama lengkap.',
-        'email.required' => 'Isi alamat email.',
-        'email.email' => 'Gunakan alamat email yang valid.',
-        'password.required' => 'Isi kata sandi.',
-        'password.min' => 'Kata sandi minimal 8 karakter.',
-        'password.confirmed' => 'Konfirmasi kata sandi harus sama.',
-        'password_confirmation.required' => 'Ulangi kata sandi.',
-    ]);
+// Halaman keuangan, hanya untuk role user
+Route::middleware(['auth', 'role:user'])->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('transactions', TransactionController::class);
+    Route::resource('categories', CategoryController::class)->except('show');
+    Route::view('/budgets', 'budget')->name('budgets.index');
+    Route::view('/analytics', 'coming-soon', ['title' => 'Analisis'])->name('analytics');
+    Route::view('/spending-control', 'coming-soon', ['title' => 'Cek belanja'])->name('spending-control');
+});
 
-    if ($validator->fails()) {
-        return redirect()->route('login', ['mode' => 'register'])
-            ->withErrors($validator)
-            ->withInput($request->only('name', 'email'));
-    }
-
-    return redirect()->route('login')
-        ->withInput($request->only('email'))
-        ->with('status', 'Form pendaftaran valid. Pada versi contoh ini, akun belum dibuat.');
-})->name('register.submit');
-
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->name('dashboard');
-
-Route::get('/transactions', function () {
-    return view('transactions');
-})->name('transactions');
-
-Route::get('/profile', function () {
-    return view('profile');
-})->name('profile');
-
-Route::get('/budget', function () {
-    return view('budget');
-})->name('budget');
+// Hanya untuk role admin
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::get('/', [AdminController::class, 'index'])->name('dashboard');
+    Route::view('/users', 'coming-soon', ['title' => 'User'])->name('users');
+    Route::resource('categories', CategoryController::class)->except('show');
+    Route::view('/analytics', 'coming-soon', ['title' => 'Statistik'])->name('analytics');
+});

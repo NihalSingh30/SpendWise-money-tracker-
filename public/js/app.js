@@ -13,102 +13,43 @@ document.addEventListener('DOMContentLoaded', function () {
         }, 3500);
     }
 
-    document.querySelectorAll('[data-password-toggle]').forEach(function (passwordToggle) {
-        const passwordInput = document.getElementById(passwordToggle.getAttribute('aria-controls'));
-        const fieldName = passwordInput.id === 'password-confirmation' ? 'konfirmasi kata sandi' : 'kata sandi';
-        passwordToggle.addEventListener('click', function () {
-            const visible = passwordInput.type === 'password';
-            passwordInput.type = visible ? 'text' : 'password';
-            passwordToggle.textContent = visible ? 'Sembunyikan' : 'Lihat';
-            passwordToggle.setAttribute('aria-pressed', String(visible));
-            passwordToggle.setAttribute('aria-label', (visible ? 'Sembunyikan ' : 'Tampilkan ') + fieldName);
-        });
-    });
-
-    document.querySelectorAll('[data-demo-link]').forEach(function (button) {
+    // Tombol lihat/sembunyikan kata sandi
+    document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
+        const input = document.getElementById(button.getAttribute('aria-controls'));
         button.addEventListener('click', function () {
-            showToast('Fitur ini belum tersedia di versi contoh.');
+            const visible = input.type === 'password';
+            input.type = visible ? 'text' : 'password';
+            button.setAttribute('aria-pressed', String(visible));
+            button.setAttribute('aria-label', button.getAttribute('aria-label').replace(/^\S+/, visible ? 'Sembunyikan' : 'Tampilkan'));
         });
     });
 
-    const profileForm = document.querySelector('[data-profile-form]');
-    if (profileForm) {
-        profileForm.addEventListener('submit', function (event) {
+    // Form contoh yang belum menyimpan data. Hapus saat fiturnya dibuat.
+    document.querySelectorAll('[data-demo-form]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
             event.preventDefault();
-            showToast('Perubahan profil belum disimpan di versi contoh.');
+            const dialog = form.closest('dialog');
+            if (dialog) {
+                dialog.close();
+            }
+            showToast('Ini masih contoh, datanya belum disimpan.');
         });
-    }
+    });
 
-    const passwordForm = document.querySelector('[data-password-form]');
-    if (passwordForm) {
-        passwordForm.addEventListener('submit', function (event) {
-            event.preventDefault();
-            const password = passwordForm.querySelector('[name="new_password"]');
-            const confirmation = passwordForm.querySelector('[name="new_password_confirmation"]');
-
-            if (password.value !== confirmation.value) {
-                confirmation.setCustomValidity('Konfirmasi kata sandi belum cocok.');
-                confirmation.reportValidity();
-                confirmation.addEventListener('input', function () {
-                    confirmation.setCustomValidity('');
-                }, { once: true });
-                return;
-            }
-
-            showToast('Kata sandi belum diubah di versi contoh.');
-            passwordForm.reset();
-        });
-    }
-
-    const profilePhoto = document.querySelector('[data-profile-photo]');
-    const profileAvatar = document.querySelector('[data-profile-avatar]');
-    if (profilePhoto && profileAvatar) {
-        let photoPreviewUrl;
-        profilePhoto.addEventListener('change', function () {
-            const file = profilePhoto.files[0];
-            if (!file) {
-                return;
-            }
-            if (!file.type.startsWith('image/')) {
-                profilePhoto.value = '';
-                showToast('Pilih file gambar untuk foto profil.');
-                return;
-            }
-            if (file.size > 5 * 1024 * 1024) {
-                profilePhoto.value = '';
-                showToast('Ukuran foto maksimal 5 MB.');
-                return;
-            }
-
-            if (photoPreviewUrl) {
-                URL.revokeObjectURL(photoPreviewUrl);
-            }
-            photoPreviewUrl = URL.createObjectURL(file);
-            profileAvatar.replaceChildren();
-            const image = document.createElement('img');
-            image.src = photoPreviewUrl;
-            image.alt = 'Pratinjau foto profil';
-            profileAvatar.append(image);
-        });
-    }
-
+    // Menu samping di layar kecil
     const sidebar = document.querySelector('[data-sidebar]');
-    const menuButton = document.querySelector('[data-sidebar-open]');
-    const backdrop = document.querySelector('.sidebar-backdrop');
-    const mobileScreen = window.matchMedia('(max-width: 760px)');
-
-    function closeSidebar() {
-        sidebar.classList.remove('open');
-        sidebar.inert = mobileScreen.matches;
-        backdrop.hidden = true;
-        menuButton.setAttribute('aria-expanded', 'false');
-        document.body.style.overflow = '';
-    }
-
     if (sidebar) {
-        sidebar.inert = mobileScreen.matches;
+        const menuButton = document.querySelector('[data-sidebar-open]');
+        const backdrop = document.querySelector('.sidebar-backdrop');
+
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            backdrop.hidden = true;
+            menuButton.setAttribute('aria-expanded', 'false');
+            document.body.style.overflow = '';
+        }
+
         menuButton.addEventListener('click', function () {
-            sidebar.inert = false;
             sidebar.classList.add('open');
             backdrop.hidden = false;
             menuButton.setAttribute('aria-expanded', 'true');
@@ -121,59 +62,73 @@ document.addEventListener('DOMContentLoaded', function () {
                 menuButton.focus();
             });
         });
-        document.querySelectorAll('.main-nav a').forEach(function (link) {
-            link.addEventListener('click', function () {
-                document.querySelectorAll('.main-nav a').forEach(function (item) {
-                    item.classList.remove('active');
-                    item.removeAttribute('aria-current');
-                });
-                link.classList.add('active');
-                link.setAttribute('aria-current', 'location');
-                if (mobileScreen.matches) {
-                    closeSidebar();
-                    document.querySelector(link.getAttribute('href')).focus({ preventScroll: true });
-                }
-            });
-        });
-        mobileScreen.addEventListener('change', closeSidebar);
         document.addEventListener('keydown', function (event) {
             if (event.key === 'Escape' && sidebar.classList.contains('open')) {
                 closeSidebar();
                 menuButton.focus();
             }
         });
+        window.matchMedia('(max-width: 760px)').addEventListener('change', closeSidebar);
     }
 
-    const alertClose = document.querySelector('[data-alert-close]');
-    if (alertClose) {
-        alertClose.addEventListener('click', function () {
-            alertClose.closest('.budget-alert').remove();
-        });
-    }
+    // Dialog konfirmasi
+    document.querySelectorAll('[data-modal-open]').forEach(function (button) {
+        button.addEventListener('click', function () { document.getElementById(button.dataset.modalOpen).showModal(); });
+    });
+    document.querySelectorAll('[data-modal-close]').forEach(function (button) {
+        button.addEventListener('click', function () { button.closest('dialog').close(); });
+    });
 
-    const modal = document.querySelector('[data-modal]');
-    if (modal) {
-        document.querySelector('[data-modal-open]').addEventListener('click', function () {
-            modal.showModal();
-            document.body.style.overflow = 'hidden';
-        });
-        document.querySelectorAll('[data-modal-close]').forEach(function (button) {
-            button.addEventListener('click', function () { modal.close(); });
-        });
-        modal.addEventListener('click', function (event) {
-            if (event.target === modal) {
-                const bounds = modal.getBoundingClientRect();
-                if (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom) {
-                    modal.close();
-                }
+    // Titik ribuan pada isian rupiah: 25000 menjadi 25.000
+    function formatAmount(value) {
+        return value.replace(/,.*$/, '').replace(/\D/g, '').replace(/^0+(?=\d)/, '').replace(/\B(?=(\d{3})+$)/g, '.');
+    }
+    document.querySelectorAll('[data-amount-input]').forEach(function (input) {
+        input.addEventListener('input', function () {
+            // Posisi kursor dijaga dengan menghitung angka di sebelah kanannya.
+            const digitsAfter = input.value.slice(input.selectionStart).replace(/\D/g, '').length;
+            input.value = formatAmount(input.value);
+            let position = input.value.length;
+            for (let left = digitsAfter; left > 0 && position > 0; position--) {
+                if (input.value[position - 1] !== '.') { left--; }
             }
+            input.setSelectionRange(position, position);
         });
-        modal.addEventListener('close', function () { document.body.style.overflow = ''; });
-        document.querySelector('[data-transaction-form]').addEventListener('submit', function (event) {
-            event.preventDefault();
-            modal.close();
-            showToast('Form contoh selesai. Transaksi belum disimpan.');
-            event.currentTarget.reset();
+    });
+
+    // Tampilkan hanya bagian form yang sesuai dengan jenis (pengeluaran atau pemasukan)
+    document.querySelectorAll('[data-type-form]').forEach(function (form) {
+        const selects = Array.from(form.querySelectorAll('select')).map(function (select) {
+            return { select: select, groups: Array.from(select.querySelectorAll('optgroup[data-for-type]')) };
         });
-    }
+        function applyType() {
+            const type = new FormData(form).get('type');
+            selects.forEach(function (item) {
+                const value = item.select.value;
+                item.groups.forEach(function (group) {
+                    if (group.dataset.forType === type) { item.select.append(group); } else { group.remove(); }
+                });
+                item.select.value = value;
+                if (item.select.selectedIndex < 0) { item.select.selectedIndex = 0; }
+            });
+            form.querySelectorAll('div[data-for-type]').forEach(function (element) {
+                element.hidden = element.dataset.forType !== type;
+            });
+        }
+        form.addEventListener('change', function (event) {
+            if (event.target.name === 'type') { applyType(); }
+        });
+        applyType();
+    });
+
+    // Cegah data tersimpan dua kali saat tombol diklik berulang
+    document.querySelectorAll('form[method="POST"]').forEach(function (form) {
+        form.addEventListener('submit', function (event) {
+            if (form.dataset.sent) { event.preventDefault(); }
+            form.dataset.sent = 'yes';
+        });
+    });
+    window.addEventListener('pageshow', function () {
+        document.querySelectorAll('form[data-sent]').forEach(function (form) { delete form.dataset.sent; });
+    });
 });

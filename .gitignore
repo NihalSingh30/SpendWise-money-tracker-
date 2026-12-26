@@ -1,7 +1,6 @@
 *.log
 .DS_Store
 .env
-.env.example
 .spendwise-backups/
 .env.backup
 .env.production
@@ -24,3 +23,4 @@
 Homestead.json
 Homestead.yaml
 Thumbs.db
+.neon

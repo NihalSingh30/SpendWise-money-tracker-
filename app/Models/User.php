@@ -24,6 +24,9 @@ class User extends Authenticatable
         'password',
     ];
 
+    // Sama dengan nilai awal di database, supaya akun baru langsung punya role.
+    protected $attributes = ['role' => 'user'];
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -45,5 +48,40 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+
+    public function transactions()
+    {
+        return $this->hasMany(Transaction::class);
+    }
+
+    // Kategori pribadi, tidak termasuk kategori bawaan
+    public function categories()
+    {
+        return $this->hasMany(Category::class);
+    }
+
+    public function budgets()
+    {
+        return $this->hasMany(Budget::class);
+    }
+
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin';
+    }
+
+    // Halaman pertama setelah login
+    public function homeRoute(): string
+    {
+        return $this->isAdmin() ? 'admin.dashboard' : 'dashboard';
+    }
+
+    // Dua huruf untuk avatar, misalnya "Raka Aditya" menjadi RA
+    public function initials(): string
+    {
+        $words = array_slice(preg_split('/\s+/', trim($this->name)), 0, 2);
+
+        return mb_strtoupper(implode('', array_map(fn ($word) => mb_substr($word, 0, 1), $words)));
     }
 }

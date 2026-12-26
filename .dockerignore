@@ -1,0 +1,15 @@
+.git
+.env
+.env.*
+.neon
+.spendwise-backups
+node_modules
+vendor
+tests
+bootstrap/cache/*.php
+database/*.sqlite
+storage/logs/*.log
+storage/framework/cache/data/*
+storage/framework/sessions/*
+storage/framework/views/*
+*.md
