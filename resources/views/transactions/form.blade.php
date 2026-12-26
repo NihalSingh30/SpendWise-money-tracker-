@@ -26,7 +26,7 @@
                         <x-category-options :categories="$categories" :selected="old('category_id', $transaction->category_id)" />
                     </select>
                     @error('category_id') <p class="field-error" id="category_id-error">{{ $message }}</p> @enderror
-                    <p class="form-note">Belum ada yang cocok? <a href="{{ route('categories.create') }}">Tambah kategori</a></p>
+                    <x-new-category-link :from="$transaction->exists ? 'transaction-'.$transaction->id : 'transaction'" />
                 </div>
                 <x-text-input name="transaction_date" label="Tanggal" type="date" :value="$transaction->transaction_date->toDateString()" min="2000-01-01" :max="today()->toDateString()" />
             </div>

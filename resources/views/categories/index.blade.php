@@ -49,7 +49,7 @@
                                 };
                             @endphp
                             <tr>
-                                <th scope="row">{{ $category->name }}</th>
+                                <th scope="row"><span class="cell-title"><x-category-icon :name="$category->name" :type="$category->type" />{{ $category->name }}</span></th>
                                 <td>{{ $category->type === 'expense' ? 'Pengeluaran' : 'Pemasukan' }}{{ $category->is_fixed ? ' tetap' : '' }}</td>
                                 <td class="wide">{{ $usage ?: 'Belum dipakai' }}</td>
                                 <td class="actions">
@@ -83,7 +83,7 @@
                         <h3>{{ $label }}</h3>
                         <ul class="chip-list">
                             @foreach ($defaults[$type] ?? [] as $category)
-                                <li class="chip">{{ $category->name }}</li>
+                                <li @class(['chip', 'chip--income' => $category->type === 'income'])>{{ $category->name }}</li>
                             @endforeach
                         </ul>
                     </div>

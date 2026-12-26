@@ -42,7 +42,8 @@ class AuthController extends Controller
         RateLimiter::clear($key);
         $request->session()->regenerate();
 
-        return redirect()->intended(route(Auth::user()->homeRoute()));
+        return redirect()->intended(route(Auth::user()->homeRoute()))
+            ->with('status', 'Selamat datang, '.Auth::user()->name.'.');
     }
 
     public function showRegister()
@@ -65,7 +66,7 @@ class AuthController extends Controller
 
         return redirect()->route('login')
             ->withInput(['email' => $data['email']])
-            ->with('status', 'Akun berhasil dibuat. Silakan masuk.');
+            ->with('status', 'Akun sudah dibuat. Silakan masuk.');
     }
 
     public function logout(Request $request)
@@ -74,6 +75,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect()->route('login');
+        return redirect()->route('login')->with('status', 'Kamu sudah keluar dari akun.');
     }
 }

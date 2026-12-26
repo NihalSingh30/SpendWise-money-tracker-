@@ -120,7 +120,7 @@ class BudgetSummaryTest extends TestCase
         $this->assertSame([
             'Batas hari ini terlampaui Rp82.000. Batas besok otomatis menyesuaikan.',
             'Budget bulan ini hampir habis, tersisa Rp170.000.',
-            'Prediksi akhir bulan Rp1.556.250, melebihi budget Rp1.000.000.',
+            'Prediksi total pengeluaran bulan ini Rp1.556.250, melebihi budget Rp1.000.000.',
             'Budget Makanan terlampaui Rp50.000.',
             'Budget Hiburan hampir habis, tersisa Rp20.000.',
         ], array_column($busy->warnings(), 1));

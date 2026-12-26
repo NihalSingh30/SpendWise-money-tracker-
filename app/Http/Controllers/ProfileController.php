@@ -25,7 +25,7 @@ class ProfileController extends Controller
 
         $request->user()->update($data);
 
-        return redirect()->route('profile.edit')->with('status', 'Profil berhasil disimpan.');
+        return redirect()->route('profile.edit')->with('status', 'Profil sudah disimpan.');
     }
 
     public function updatePassword(Request $request)
@@ -37,6 +37,6 @@ class ProfileController extends Controller
 
         $request->user()->update(['password' => $data['password']]);
 
-        return redirect()->route('profile.edit')->with('status', 'Kata sandi berhasil diganti.');
+        return redirect()->route('profile.edit')->with('status', 'Kata sandi sudah diganti.');
     }
 }

@@ -26,19 +26,31 @@ class CategoryController extends Controller
 
     public function create(Request $request)
     {
-        $category = new Category(['type' => 'expense']);
+        $category = new Category(['type' => $request->input('type') === 'income' ? 'income' : 'expense']);
         $isUsed = false;
+        $backUrl = $this->returnUrl($request);
 
-        return $this->page($request, 'categories.form', compact('category', 'isUsed'));
+        return $this->page($request, 'categories.form', compact('category', 'isUsed', 'backUrl'));
     }
 
     public function store(Request $request)
     {
+        // Budget hanya untuk kategori pengeluaran.
+        if ($request->input('from') === 'budget') {
+            $request->merge(['type' => 'expense']);
+        }
+
         $category = new Category($this->validated($request, new Category));
         $category->user_id = $this->ownerId($request);
         $category->save();
 
-        return $this->toIndex($request)->with('status', 'Kategori berhasil ditambahkan.');
+        // Kalau datang dari form budget atau transaksi, kembali ke sana dengan kategori ini terpilih.
+        if ($backUrl = $this->returnUrl($request, $category)) {
+            return redirect()->to($backUrl)
+                ->with('status', "Kategori {$category->name} sudah dibuat dan dipilih. Lanjutkan isiannya.");
+        }
+
+        return $this->toIndex($request)->with('status', "Kategori {$category->name} sudah ditambahkan.");
     }
 
     public function edit(Request $request, string $id)
@@ -54,7 +66,7 @@ class CategoryController extends Controller
         $category = $this->owned($request)->findOrFail($id);
         $category->update($this->validated($request, $category));
 
-        return $this->toIndex($request)->with('status', 'Kategori berhasil diubah.');
+        return $this->toIndex($request)->with('status', 'Kategori sudah diubah.');
     }
 
     public function destroy(Request $request, string $id)
@@ -68,7 +80,30 @@ class CategoryController extends Controller
 
         $category->delete();
 
-        return $this->toIndex($request)->with('status', 'Kategori berhasil dihapus.');
+        return $this->toIndex($request)->with('status', 'Kategori sudah dihapus.');
+    }
+
+    // Alamat form asal, atau null kalau user membuka halaman ini dari menu Kategori.
+    // Nilai "from": budget, transaction (form baru), atau transaction-12 (ubah transaksi 12).
+    private function returnUrl(Request $request, ?Category $category = null): ?string
+    {
+        $from = $request->input('from');
+        $query = $category ? ['category' => $category->id] : [];
+
+        if ($request->user()->isAdmin() || ! is_string($from)) {
+            return null;
+        }
+        if ($from === 'budget' && $budget = $request->user()->currentBudget()) {
+            return route('budgets.categories.create', ['budget' => $budget] + $query);
+        }
+        if ($from === 'transaction') {
+            return route('transactions.create', $query);
+        }
+        if (preg_match('/^transaction-(\d{1,18})$/', $from, $match)) {
+            return route('transactions.edit', ['transaction' => $match[1]] + $query);
+        }
+
+        return null;
     }
 
     private function ownerId(Request $request): ?int

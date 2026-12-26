@@ -180,4 +180,53 @@ class PersonalCategoryTest extends TestCase
     {
         return tap(User::factory()->make()->forceFill(['role' => 'admin']))->save();
     }
+
+    public function test_category_made_from_the_budget_form_returns_there_and_is_selected(): void
+    {
+        $budget = $this->user->budgets()->create(['amount' => 2000000, 'month' => now()->month, 'year' => now()->year]);
+        $formUrl = "/budgets/{$budget->id}/categories/create";
+
+        $this->get($formUrl)->assertOk()->assertSee('Buat kategori baru')->assertSee('categories/create?from=budget');
+        // Tombol Batal juga kembali ke form budget.
+        $this->get('/categories/create?from=budget')->assertOk()
+            ->assertSee('Budget hanya untuk kategori pengeluaran')->assertSee('href="'.url($formUrl).'"', false);
+
+        // Jenisnya selalu pengeluaran, apa pun yang dikirim.
+        $response = $this->post('/categories', ['name' => 'Skincare', 'type' => 'income', 'from' => 'budget']);
+        $category = Category::firstWhere('name', 'Skincare');
+        $this->assertSame('expense', $category->type);
+        $response->assertRedirect("$formUrl?category={$category->id}");
+        $this->get("$formUrl?category={$category->id}")
+            ->assertSee('Kategori Skincare sudah dibuat dan dipilih')
+            ->assertSee('<option value="'.$category->id.'" selected>', false);
+    }
+
+    public function test_category_made_from_the_transaction_form_returns_there_and_is_selected(): void
+    {
+        $this->get('/transactions/create')->assertSee('categories/create?from=transaction', false);
+        $response = $this->post('/categories', ['name' => 'Jualan', 'type' => 'income', 'from' => 'transaction']);
+        $income = Category::firstWhere('name', 'Jualan');
+        $response->assertRedirect("/transactions/create?category={$income->id}");
+        $this->get("/transactions/create?category={$income->id}")
+            ->assertSee('value="income" checked', false)->assertSee('<option value="'.$income->id.'" selected>', false);
+
+        // Dari form ubah, kembali ke transaksi yang sama. Transaksinya baru berubah setelah disimpan.
+        $this->record($this->food);
+        $transaction = $this->user->transactions()->first();
+        $this->post('/categories', ['name' => 'Katering', 'type' => 'expense', 'from' => "transaction-{$transaction->id}"])
+            ->assertRedirect("/transactions/{$transaction->id}/edit?category=".Category::firstWhere('name', 'Katering')->id);
+        $this->assertSame($this->food->id, $transaction->fresh()->category_id);
+    }
+
+    public function test_unknown_origin_goes_to_the_category_list(): void
+    {
+        foreach (['https://contoh.test', 'transaction-x', ['budget'], 'budget'] as $i => $from) { // budget: user ini belum punya budget
+            $this->post('/categories', ['name' => "Kategori $i", 'type' => 'expense', 'from' => $from])
+                ->assertRedirect(route('categories.index'));
+        }
+
+        // Kategori milik orang lain tidak bisa dipilih lewat alamat.
+        $friends = Category::forceCreate(['name' => 'Rahasia', 'type' => 'expense', 'user_id' => $this->friend->id]);
+        $this->get("/transactions/create?category={$friends->id}")->assertOk()->assertDontSee('Rahasia');
+    }
 }

@@ -23,12 +23,14 @@ class DashboardController extends Controller
         $income = (int) $totals->get('income')?->this_month;
         $expense = (int) $totals->get('expense')?->this_month;
         $balance = (int) $totals->get('income')?->total - (int) $totals->get('expense')?->total;
+        $previousBalance = $balance - $income + $expense; // Saldo sebelum bulan ini
+        $hasIncome = $totals->has('income');
 
         $transactions = $user->transactions()->withAggregate('category', 'name')
             ->orderByDesc('transaction_date')->orderByDesc('id')->limit(5)->get();
 
         $months = (new SpendingReport($user, CarbonImmutable::today()->startOfMonth()))->months();
 
-        return view('dashboard', compact('summary', 'income', 'expense', 'balance', 'transactions', 'months'));
+        return view('dashboard', compact('summary', 'income', 'expense', 'balance', 'previousBalance', 'hasIncome', 'transactions', 'months'));
     }
 }

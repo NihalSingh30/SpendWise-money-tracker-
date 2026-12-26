@@ -8,7 +8,7 @@ use App\Support\Rupiah;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Collection;
 
-// Data untuk grafik di Ringkasan dan halaman Analisis.
+// Data untuk grafik di Dashboard dan halaman Analisis.
 // Database menjumlahkan transaksi per hari, lalu di sini dikelompokkan per minggu dan per bulan.
 class SpendingReport
 {

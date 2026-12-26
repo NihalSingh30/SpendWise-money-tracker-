@@ -26,8 +26,7 @@
     </header>
 
     <div class="card-grid card-grid--three">
-        <section class="card">
-            <h2 class="figure-label">Pengeluaran</h2>
+        <x-stat-card label="Pengeluaran" icon="expense">
             <p class="figure"><x-rupiah :amount="$expense" /></p>
             <p class="figure-note">
                 @if ($comparison->previous === 0)
@@ -38,17 +37,15 @@
                     <x-rupiah :amount="abs($comparison->difference)" /> {{ $comparison->difference > 0 ? 'lebih banyak' : 'lebih sedikit' }} dari {{ $comparison->period }}.
                 @endif
             </p>
-        </section>
-        <section class="card">
-            <h2 class="figure-label">Kategori terbesar</h2>
+        </x-stat-card>
+        <x-stat-card label="Kategori terbesar" icon="tag">
             <p class="figure">{{ $categories->first()->name ?? 'Belum ada' }}</p>
             @if ($categories->isNotEmpty()) <p class="figure-note"><x-rupiah :amount="$categories->first()->total" /> di {{ $month->translatedFormat('F Y') }}</p> @endif
-        </section>
-        <section class="card">
-            <h2 class="figure-label">Hari paling boros</h2>
+        </x-stat-card>
+        <x-stat-card label="Hari paling boros" icon="calendar">
             <p class="figure">{{ $busiestDay?->date->translatedFormat('l, j M') ?? 'Belum ada' }}</p>
             @if ($busiestDay) <p class="figure-note"><x-rupiah :amount="$busiestDay->total" />, di luar tagihan</p> @endif
-        </section>
+        </x-stat-card>
     </div>
 
     <section class="card" id="pengeluaran">
@@ -75,12 +72,15 @@
             @else
                 <ul class="category-list">
                     @foreach ($categories as $category)
-                        <li>
-                            <div class="category-line">
-                                <h3>{{ $category->name }}</h3>
-                                <span><x-rupiah :amount="$category->total" /> · {{ number_format($category->total / $expense * 100, 1, ',', '.') }}%</span>
+                        <li class="category-item">
+                            <x-category-icon :name="$category->name" />
+                            <div>
+                                <div class="category-line">
+                                    <h3>{{ $category->name }}</h3>
+                                    <span><x-rupiah :amount="$category->total" /> · {{ number_format($category->total / $expense * 100, 1, ',', '.') }}%</span>
+                                </div>
+                                <progress value="{{ $category->total }}" max="{{ $expense }}" aria-label="Bagian dari pengeluaran"></progress>
                             </div>
-                            <progress value="{{ $category->total }}" max="{{ $expense }}" aria-label="Bagian dari pengeluaran"></progress>
                         </li>
                     @endforeach
                 </ul>

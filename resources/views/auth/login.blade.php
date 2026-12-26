@@ -4,14 +4,12 @@
 
 @section('content')
     <main class="auth-main" id="main-content" tabindex="-1">
-        <section class="card auth-card">
+        @include('partials.auth-aside')
+        <section class="auth-card">
             <header>
                 <h1>Masuk ke akunmu</h1>
                 <p>Lihat berapa yang masih aman dibelanjakan hari ini.</p>
             </header>
-            @if (session('status'))
-                <p class="message message--success" role="status">{{ session('status') }}</p>
-            @endif
             <form class="auth-form" action="{{ route('login.submit') }}" method="POST">
                 @csrf
                 <x-text-input name="email" label="Email" type="email" autocomplete="email" maxlength="255" placeholder="nama@kampus.ac.id" />

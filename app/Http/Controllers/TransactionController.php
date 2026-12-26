@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Category;
 use App\Models\Transaction;
 use Illuminate\Http\Request;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -54,6 +55,7 @@ class TransactionController extends Controller
     {
         $transaction = new Transaction(['type' => 'expense', 'transaction_date' => today()]);
         $categories = $this->categories($request);
+        $this->selectNewCategory($request, $transaction, $categories);
 
         return view('transactions.form', compact('transaction', 'categories'));
     }
@@ -62,7 +64,7 @@ class TransactionController extends Controller
     {
         $request->user()->transactions()->create($this->validated($request));
 
-        return redirect()->route('transactions.index')->with('status', 'Transaksi berhasil dicatat.');
+        return redirect()->route('transactions.index')->with('status', 'Transaksi sudah dicatat.');
     }
 
     public function show(Request $request, string $id)
@@ -76,6 +78,7 @@ class TransactionController extends Controller
     {
         $transaction = $this->findOwn($request, $id);
         $categories = $this->categories($request);
+        $this->selectNewCategory($request, $transaction, $categories);
 
         return view('transactions.form', compact('transaction', 'categories'));
     }
@@ -84,14 +87,14 @@ class TransactionController extends Controller
     {
         $this->findOwn($request, $id)->update($this->validated($request));
 
-        return $this->toList($request)->with('status', 'Transaksi berhasil diubah.');
+        return $this->toList($request)->with('status', 'Transaksi sudah diubah.');
     }
 
     public function destroy(Request $request, string $id)
     {
         $this->findOwn($request, $id)->delete();
 
-        return $this->toList($request)->with('status', 'Transaksi berhasil dihapus.');
+        return $this->toList($request)->with('status', 'Transaksi sudah dihapus.');
     }
 
     // Dicari lewat user yang login, jadi transaksi milik orang lain dianggap tidak ada (404).
@@ -108,6 +111,15 @@ class TransactionController extends Controller
     private function categories(Request $request)
     {
         return Category::availableTo($request->user()->id)->orderBy('id')->get()->groupBy('type');
+    }
+
+    // Setelah membuat kategori dari form ini, kategorinya langsung terpilih. Belum disimpan ke transaksi.
+    private function selectNewCategory(Request $request, Transaction $transaction, Collection $categories): void
+    {
+        if ($category = $categories->flatten()->firstWhere('id', $request->integer('category'))) {
+            $transaction->category_id = $category->id;
+            $transaction->type = $category->type;
+        }
     }
 
     private function validated(Request $request): array

@@ -51,7 +51,7 @@ class BudgetController extends Controller
     {
         $budget->applyTo($data['scope'], fn (Budget $target) => $target->changeAmount($data['amount']));
 
-        return redirect()->route('budgets.index')->with('status', 'Budget berhasil disimpan.');
+        return redirect()->route('budgets.index')->with('status', 'Budget bulanan sudah disimpan.');
     }
 
     private function validated(Request $request): array

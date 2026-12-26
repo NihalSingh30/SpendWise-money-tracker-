@@ -15,6 +15,7 @@ class CategoryBudgetController extends Controller
         $budget = $this->findBudget($request, $budgetId);
         $categoryBudget = new CategoryBudget;
         $scope = $budget->suggestedScope();
+        $selected = $request->integer('category'); // Dari tombol "Beri budget"
 
         // Kategori yang sudah punya budget tidak ditawarkan lagi.
         $categories = Category::availableTo($request->user()->id)
@@ -22,7 +23,7 @@ class CategoryBudgetController extends Controller
             ->whereNotIn('id', $budget->categoryBudgets()->select('category_id'))
             ->orderBy('id')->get();
 
-        return view('budgets.category-form', compact('budget', 'categoryBudget', 'categories', 'scope'));
+        return view('budgets.category-form', compact('budget', 'categoryBudget', 'categories', 'scope', 'selected'));
     }
 
     public function store(Request $request, string $budgetId)
@@ -66,7 +67,7 @@ class CategoryBudgetController extends Controller
         $categoryBudget->budget->applyTo($data['scope'], fn (Budget $target) => $target->categoryBudgets()
             ->where('category_id', $categoryBudget->category_id)->delete());
 
-        return redirect()->route('budgets.index')->with('status', 'Budget kategori berhasil dihapus.');
+        return redirect()->route('budgets.index')->with('status', "Budget {$categoryBudget->category->name} sudah dihapus.");
     }
 
     // Dicari lewat user yang login dan hanya bulan ini. Selain itu dianggap tidak ada (404).
@@ -86,7 +87,7 @@ class CategoryBudgetController extends Controller
     {
         $budget->applyTo($data['scope'], fn (Budget $target) => $target->setCategory($categoryId, $data['amount']));
 
-        return redirect()->route('budgets.index')->with('status', 'Budget kategori berhasil disimpan.');
+        return redirect()->route('budgets.index')->with('status', 'Budget '.Category::find($categoryId)->name.' sudah disimpan.');
     }
 
     private function validated(Request $request, array $extraRules = []): array

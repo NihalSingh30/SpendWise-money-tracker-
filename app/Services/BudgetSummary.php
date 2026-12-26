@@ -41,6 +41,7 @@ class BudgetSummary
             ->orderBy('id')
             ->get()
             ->map(fn ($category) => (object) [
+                'id' => $category->id,
                 'name' => $category->name,
                 'is_fixed' => $category->is_fixed,
                 'spent' => (int) $category->spent,
@@ -82,9 +83,10 @@ class BudgetSummary
             ->values();
     }
 
-    public function spentWithoutCategoryBudget(): int
+    // Kategori yang sudah dipakai belanja, tetapi belum diberi budget
+    public function categoriesWithoutBudget(): Collection
     {
-        return $this->categories->where('limit', 0)->sum('spent');
+        return $this->categories->where('limit', 0)->where('spent', '>', 0)->sortByDesc('spent')->values();
     }
 
     public function monthProgress(): int
@@ -93,6 +95,12 @@ class BudgetSummary
     }
 
     // ---- Batas harian ----
+
+    // Termasuk hari ini
+    public function daysLeft(): int
+    {
+        return $this->today->daysInMonth - $this->today->day + 1;
+    }
 
     // Tagihan yang budgetnya sudah disiapkan tetapi belum dibayar. Uangnya disisihkan dulu.
     public function unpaidBills(): int
@@ -195,7 +203,7 @@ class BudgetSummary
 
         // Tidak perlu diprediksi lagi kalau budgetnya memang sudah terlampaui.
         if ($this->remaining() >= 0 && $this->prediction() > $this->budget) {
-            $warnings[] = ['careful', 'Prediksi akhir bulan '.Rupiah::format($this->prediction()).', melebihi budget '.Rupiah::format($this->budget).'.'];
+            $warnings[] = ['careful', 'Prediksi total pengeluaran bulan ini '.Rupiah::format($this->prediction()).', melebihi budget '.Rupiah::format($this->budget).'.'];
         }
 
         foreach ($this->budgetedCategories() as $category) {
@@ -227,8 +235,6 @@ class BudgetSummary
     // Dibagi rata ke sisa hari, termasuk hari ini. Dibulatkan ke bawah.
     private function perDay(int $amount): int
     {
-        $daysLeft = $this->today->daysInMonth - $this->today->day + 1;
-
-        return intdiv(max($amount, 0), $daysLeft);
+        return intdiv(max($amount, 0), $this->daysLeft());
     }
 }

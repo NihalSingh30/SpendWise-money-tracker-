@@ -11,8 +11,8 @@
     </header>
 
     <div class="card-grid">
-        <section class="card"><h2 class="figure-label">User terdaftar</h2><p class="figure">{{ number_format($userCount, 0, ',', '.') }}</p></section>
-        <section class="card"><h2 class="figure-label">Transaksi tercatat</h2><p class="figure">{{ number_format($transactionCount, 0, ',', '.') }}</p></section>
+        <x-stat-card label="User terdaftar" icon="user"><p class="figure">{{ number_format($userCount, 0, ',', '.') }}</p></x-stat-card>
+        <x-stat-card label="Transaksi tercatat" icon="transactions"><p class="figure">{{ number_format($transactionCount, 0, ',', '.') }}</p></x-stat-card>
     </div>
 
     <div class="card-grid">
@@ -33,12 +33,15 @@
         @else
             <ul class="category-list">
                 @foreach ($categories as $category)
-                    <li>
-                        <div class="category-line">
-                            <h3>{{ $category->name }}</h3>
-                            <span>{{ number_format($category->transactions_count, 0, ',', '.') }} transaksi</span>
+                    <li class="category-item">
+                        <x-category-icon :name="$category->name" :type="$category->type" />
+                        <div>
+                            <div class="category-line">
+                                <h3>{{ $category->name }}</h3>
+                                <span>{{ number_format($category->transactions_count, 0, ',', '.') }} transaksi</span>
+                            </div>
+                            <progress value="{{ $category->transactions_count }}" max="{{ $categories->first()->transactions_count }}" aria-label="Dibanding kategori teratas"></progress>
                         </div>
-                        <progress value="{{ $category->transactions_count }}" max="{{ $categories->first()->transactions_count }}" aria-label="Dibanding kategori teratas"></progress>
                     </li>
                 @endforeach
             </ul>

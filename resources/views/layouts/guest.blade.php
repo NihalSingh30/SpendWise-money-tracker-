@@ -1,16 +1,17 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>@yield('title') — SpendWise</title>
-    <link rel="stylesheet" href="{{ asset('css/app.css') }}">
+    @include('partials.head')
 </head>
 <body>
     <a class="skip-link" href="#main-content">Langsung ke isi</a>
+    @include('partials.toasts')
     <header class="guest-header">
-        <a class="brand" href="{{ route('home') }}"><span class="brand-mark"><x-icon name="brand" /></span>SpendWise</a>
-        @yield('header-actions')
+        <a class="brand" href="{{ route('home') }}"><img class="brand-mark" src="{{ asset('images/logo.png') }}" alt="" width="40" height="40">SpendWise</a>
+        <div class="guest-tools">
+            <x-theme-toggle />
+            @yield('header-actions')
+        </div>
     </header>
     @yield('content')
     <script src="{{ asset('js/app.js') }}" defer></script>

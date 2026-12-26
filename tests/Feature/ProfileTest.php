@@ -21,7 +21,11 @@ class ProfileTest extends TestCase
     {
         $user = User::factory()->create();
 
-        $this->actingAs($user)->get('/profile')->assertOk()->assertSee($user->email);
+        $this->actingAs($user)->get('/profile')->assertOk()->assertSee($user->email)
+            ->assertSee('Bergabung sejak '.$user->created_at->translatedFormat('j F Y'))
+            ->assertSee('Keluar dari akun')
+            ->assertSee('data-theme-toggle', false)
+            ->assertSee('images/logo.png', false);
         $this->put('/profile', ['name' => 'Nama Baru', 'email' => 'Baru@kampus.ac.id', 'role' => 'admin'])
             ->assertRedirect(route('profile.edit'))
             ->assertSessionHas('status');

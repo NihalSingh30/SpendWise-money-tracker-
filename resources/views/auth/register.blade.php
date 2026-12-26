@@ -4,7 +4,8 @@
 
 @section('content')
     <main class="auth-main" id="main-content" tabindex="-1">
-        <section class="card auth-card">
+        @include('partials.auth-aside')
+        <section class="auth-card">
             <header>
                 <h1>Buat akun</h1>
                 <p>Mulai catat dan atur belanjamu.</p>

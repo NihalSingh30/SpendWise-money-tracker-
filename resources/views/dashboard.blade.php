@@ -1,38 +1,36 @@
 @extends('layouts.app')
 
-@section('title', 'Ringkasan')
+@section('title', 'Dashboard')
 
 @section('content')
     <header class="page-heading">
         <div>
             <h1>Halo, {{ auth()->user()->name }}</h1>
-            <p>Ini kondisi keuanganmu bulan ini.</p>
+            <p>Ini kondisi keuanganmu di {{ now()->translatedFormat('F Y') }}.</p>
         </div>
         <a class="button primary-button desktop-action" href="{{ route('transactions.create') }}"><x-icon name="plus" /> Catat transaksi</a>
     </header>
+
+    @if (! $summary || $transactions->isEmpty())
+        @include('partials.getting-started', ['hasBudget' => (bool) $summary, 'hasTransactions' => $transactions->isNotEmpty()])
+    @endif
 
     @if ($summary)
         @include('partials.daily-limit')
         @include('partials.warnings')
 
-        <div class="card-grid">
-            <section class="card">
-                <h2 class="figure-label">Sisa budget bulan ini</h2>
+        <div class="card-grid card-grid--three">
+            <x-stat-card label="Sisa budget bulan ini" icon="wallet">
                 <p class="figure"><x-rupiah :amount="$summary->remaining()" /></p>
-                <x-budget-status :used="$summary->spent()" :limit="$summary->budget" />
-                <p class="figure-note">Bulan sudah berjalan {{ $summary->monthProgress() }}%</p>
-            </section>
+                <x-budget-status :used="$summary->spent()" :limit="$summary->budget" bar />
+                <p class="figure-note">Bulan sudah berjalan {{ $summary->monthProgress() }}%. Budgetmu <x-rupiah :amount="$summary->budget" />.</p>
+            </x-stat-card>
             @include('partials.prediction')
+            @include('partials.balance')
         </div>
     @else
-        @include('partials.no-budget')
+        @include('partials.balance')
     @endif
-
-    <div class="card-grid card-grid--three">
-        <section class="card"><h2 class="figure-label">Saldo</h2><p class="figure"><x-rupiah :amount="$balance" /></p></section>
-        <section class="card"><h2 class="figure-label">Pemasukan bulan ini</h2><p class="figure"><x-rupiah :amount="$income" /></p></section>
-        <section class="card"><h2 class="figure-label">Pengeluaran bulan ini</h2><p class="figure"><x-rupiah :amount="$expense" /></p></section>
-    </div>
 
     @if ($summary)
         <section class="card">
@@ -41,16 +39,19 @@
                 <a href="{{ route('budgets.index') }}">Atur budget</a>
             </header>
             @if ($summary->budgetedCategories()->isEmpty())
-                <p class="empty-note">Belum ada budget kategori.</p>
+                <p class="empty-note">Belum ada budget kategori. Tambahkan kalau kamu ingin membatasi kategori tertentu, misalnya Makanan.</p>
             @else
                 <ul class="category-list">
                     @foreach ($summary->budgetedCategories() as $category)
-                        <li>
-                            <div class="category-line">
-                                <h3>{{ $category->name }}</h3>
-                                <span><x-rupiah :amount="$category->spent" /> dari <x-rupiah :amount="$category->limit" /></span>
+                        <li class="category-item">
+                            <x-category-icon :name="$category->name" />
+                            <div>
+                                <div class="category-line">
+                                    <h3>{{ $category->name }}</h3>
+                                    <span><x-rupiah :amount="$category->spent" /> dari <x-rupiah :amount="$category->limit" /></span>
+                                </div>
+                                <x-budget-status :used="$category->spent" :limit="$category->limit" :fixed="$category->is_fixed" bar />
                             </div>
-                            <x-budget-status :used="$category->spent" :limit="$category->limit" :fixed="$category->is_fixed" bar />
                         </li>
                     @endforeach
                 </ul>
@@ -75,8 +76,9 @@
                 <ul class="item-list">
                     @foreach ($transactions as $transaction)
                         <li>
+                            <x-category-icon :name="$transaction->category_name" :type="$transaction->type" />
                             <span>{{ $transaction->description ?? $transaction->category_name }}<small>{{ $transaction->category_name }} · {{ $transaction->transaction_date->translatedFormat('j M Y') }}</small></span>
-                            <strong><x-rupiah :amount="$transaction->signedAmount()" signed /></strong>
+                            <strong @class(['income-text' => $transaction->type === 'income'])><x-rupiah :amount="$transaction->signedAmount()" signed /></strong>
                         </li>
                     @endforeach
                 </ul>

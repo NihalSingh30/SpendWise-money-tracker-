@@ -21,11 +21,11 @@
                     <select id="category_id" name="category_id" required @error('category_id') aria-invalid="true" aria-describedby="category_id-error" @enderror>
                         <option value="">Pilih kategori</option>
                         @foreach ($categories as $category)
-                            <option value="{{ $category->id }}" @selected(old('category_id') == $category->id)>{{ $category->optionLabel() }}</option>
+                            <option value="{{ $category->id }}" @selected(old('category_id', $selected) == $category->id)>{{ $category->optionLabel() }}</option>
                         @endforeach
                     </select>
                     @error('category_id') <p class="field-error" id="category_id-error">{{ $message }}</p> @enderror
-                    <p class="form-note">Belum ada yang cocok? <a href="{{ route('categories.create') }}">Tambah kategori</a></p>
+                    <x-new-category-link from="budget" />
                 </div>
             @endunless
 

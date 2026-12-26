@@ -6,19 +6,16 @@
     <header class="page-heading">
         <div>
             <h1>Transaksi</h1>
-            <p>Semua pemasukan dan pengeluaranmu.</p>
+            <p>Semua uang yang masuk dan keluar. Klik nama transaksi untuk melihat detailnya.</p>
         </div>
         <a class="button primary-button desktop-action" href="{{ route('transactions.create') }}"><x-icon name="plus" /> Catat transaksi</a>
     </header>
 
     <form class="card filter-form" action="{{ route('transactions.index') }}" method="GET" role="search">
-        <div class="search-row">
-            <div class="field"><label for="q">Cari deskripsi</label><input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="255" placeholder="Contoh: makan siang"></div>
-            <button class="button" type="submit">Cari</button>
-        </div>
-        @php($activeCount = count(array_filter(Arr::except($filters, ['q', 'sort']))))
-        <details>
-            <summary>Filter dan urutan{{ $activeCount ? " ({$activeCount} aktif)" : '' }}</summary>
+        @php($activeCount = count(array_filter(Arr::except($filters, 'sort'))))
+        {{-- Terbuka di laptop. Di HP ditutup oleh app.js supaya daftarnya langsung terlihat. --}}
+        <details open data-filter>
+            <summary>Filter transaksi{{ $activeCount ? " ({$activeCount} aktif)" : '' }}</summary>
             <div class="filter-grid">
                 <div class="field">
                     <label for="type">Jenis</label>
@@ -45,8 +42,9 @@
                         @endforeach
                     </select>
                 </div>
+                <div class="field filter-search"><label for="q">Cari deskripsi (opsional)</label><input id="q" name="q" type="search" value="{{ $filters['q'] ?? '' }}" maxlength="255" placeholder="Contoh: makan siang"></div>
+                <button class="button primary-button" type="submit">Terapkan</button>
             </div>
-            <button class="button primary-button" type="submit">Terapkan</button>
         </details>
     </form>
 
@@ -58,6 +56,7 @@
         </section>
     @elseif ($transactions->isEmpty())
         <section class="card empty-state">
+            <x-icon-tile name="transactions" />
             <h2>Belum ada transaksi</h2>
             <p>Catat pemasukan atau pengeluaran pertamamu.</p>
             <a class="button primary-button" href="{{ route('transactions.create') }}">Catat transaksi</a>
@@ -77,10 +76,10 @@
                     <tbody>
                         @foreach ($transactions as $transaction)
                             <tr>
-                                <th scope="row"><a href="{{ route('transactions.show', $transaction) }}">{{ $transaction->description ?? $transaction->category_name }}</a></th>
+                                <th scope="row"><span class="cell-title"><x-category-icon :name="$transaction->category_name" :type="$transaction->type" /><a href="{{ route('transactions.show', $transaction) }}">{{ $transaction->description ?? $transaction->category_name }}</a></span></th>
                                 <td class="category"><span class="chip">{{ $transaction->category_name }}</span></td>
                                 <td class="date">{{ $transaction->transaction_date->translatedFormat('j M Y') }}</td>
-                                <td class="amount"><x-rupiah :amount="$transaction->signedAmount()" signed /></td>
+                                <td @class(['amount', 'income-text' => $transaction->type === 'income'])><x-rupiah :amount="$transaction->signedAmount()" signed /></td>
                                 <td class="actions">
                                     @php($name = $transaction->description ?? $transaction->category_name)
                                     <div class="row-actions">

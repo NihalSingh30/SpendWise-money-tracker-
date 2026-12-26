@@ -10,10 +10,10 @@ Aplikasi keuangan pribadi untuk mahasiswa: mencatat transaksi, mengatur budget, 
 | `/transactions` (catat, ubah, hapus, cari, filter) | Selesai, memakai database |
 | `/categories` (kategori pribadi user) | Selesai, memakai database |
 | `/admin/categories` (kategori bawaan) | Selesai, memakai database |
-| `/admin` | Ringkasan jumlah total, memakai database |
+| `/admin` | Selesai, memakai database |
 | `/budgets` (budget bulanan dan per kategori) | Selesai, memakai database |
-| `/spending-control` (batas harian, prediksi, Cek belanja) | Selesai, memakai database |
-| `/dashboard` | Selesai, memakai database |
+| `/spending-control` (Cek belanja) | Selesai, memakai database |
+| `/dashboard` (batas harian, prediksi, peringatan, saldo) | Selesai, memakai database |
 | `/analytics` (grafik pengeluaran dan perbandingan) | Selesai, memakai database |
 | `/admin/users`, `/admin/analytics` | Selesai, memakai database |
 

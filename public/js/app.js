@@ -1,5 +1,41 @@
 // Interaksi sederhana, tanpa framework frontend.
 document.addEventListener('DOMContentLoaded', function () {
+    // Notifikasi hilang sendiri. Waktunya berhenti selama kursor atau fokus ada di atasnya.
+    document.querySelectorAll('[data-toast]').forEach(function (toast) {
+        let timer;
+        function hide() {
+            toast.classList.add('toast--hide');
+            setTimeout(function () { toast.remove(); }, 250);
+        }
+        function start() {
+            clearTimeout(timer);
+            timer = setTimeout(hide, Number(toast.dataset.toast) * 1000);
+        }
+        function pause() { clearTimeout(timer); }
+        toast.addEventListener('pointerenter', pause);
+        toast.addEventListener('pointerleave', start);
+        toast.addEventListener('focusin', pause);
+        toast.addEventListener('focusout', start);
+        toast.querySelector('[data-toast-close]').addEventListener('click', hide);
+        start();
+    });
+
+    // Mode terang dan gelap. Pilihannya diingat di browser ini.
+    document.querySelectorAll('[data-theme-toggle]').forEach(function (button) {
+        function updateLabel() {
+            const label = 'Ganti ke mode ' + (document.documentElement.dataset.theme === 'dark' ? 'terang' : 'gelap');
+            button.setAttribute('aria-label', label);
+            button.title = label;
+        }
+        button.addEventListener('click', function () {
+            const theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+            document.documentElement.dataset.theme = theme;
+            try { localStorage.setItem('theme', theme); } catch (error) {}
+            updateLabel();
+        });
+        updateLabel();
+    });
+
     // Tombol lihat/sembunyikan kata sandi
     document.querySelectorAll('[data-password-toggle]').forEach(function (button) {
         const input = document.getElementById(button.getAttribute('aria-controls'));
@@ -46,6 +82,10 @@ document.addEventListener('DOMContentLoaded', function () {
         window.matchMedia('(max-width: 760px)').addEventListener('change', closeSidebar);
     }
 
+    // Filter transaksi ditutup dulu di layar kecil
+    const filter = document.querySelector('[data-filter]');
+    if (filter && window.matchMedia('(max-width: 760px)').matches) { filter.open = false; }
+
     // Dialog konfirmasi
     document.querySelectorAll('[data-modal-open]').forEach(function (button) {
         button.addEventListener('click', function () { document.getElementById(button.dataset.modalOpen).showModal(); });
@@ -80,6 +120,32 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (input.value[position - 1] !== '.') { left--; }
             }
             input.setSelectionRange(position, position);
+        });
+    });
+
+    // Isian form disimpan sementara saat user pergi membuat kategori, lalu dikembalikan.
+    // Dihapus kalau user ternyata membuka halaman lain.
+    const draft = JSON.parse(sessionStorage.getItem('draft') || 'null');
+    if (draft && draft.path === location.pathname) {
+        const hasNewCategory = new URLSearchParams(location.search).has('category');
+        draft.fields.forEach(function ([name, value]) {
+            if (hasNewCategory && (name === 'type' || name === 'category_id')) { return; }
+            document.querySelectorAll('.content form [name="' + name + '"]').forEach(function (input) {
+                if (input.type === 'radio') { input.checked = input.value === value; } else { input.value = value; }
+            });
+        });
+    }
+    if (draft && !document.querySelector('input[name="from"][type="hidden"]')) { sessionStorage.removeItem('draft'); }
+    document.querySelectorAll('[data-keep-draft]').forEach(function (link) {
+        link.addEventListener('click', function () {
+            const data = new FormData(link.closest('form'));
+            const fields = Array.from(data).filter(function ([name]) { return name[0] !== '_'; });
+            sessionStorage.setItem('draft', JSON.stringify({ path: location.pathname, fields: fields }));
+            if (data.get('type')) {
+                const url = new URL(link.href);
+                url.searchParams.set('type', data.get('type'));
+                link.href = url;
+            }
         });
     });
 

@@ -18,37 +18,44 @@
     </header>
 
     <div class="card-grid card-grid--three">
-        <section class="card">
-            <h2 class="figure-label">Budget bulan ini</h2>
+        <x-stat-card label="Budget bulan ini" icon="wallet">
             <p class="figure"><x-rupiah :amount="$summary->budget" /></p>
-            <p class="figure-note"><x-rupiah :amount="$summary->unallocated()" /> belum dialokasikan ke kategori</p>
-        </section>
-        <section class="card">
-            <h2 class="figure-label">Terpakai</h2>
+            <p class="figure-note">Batas semua pengeluaranmu di {{ now()->translatedFormat('F') }}.</p>
+        </x-stat-card>
+        <x-stat-card label="Terpakai" icon="expense">
             <p class="figure"><x-rupiah :amount="$summary->spent()" /></p>
-            <x-budget-status :used="$summary->spent()" :limit="$summary->budget" />
-        </section>
-        <section class="card">
-            <h2 class="figure-label">Tersisa</h2>
+            <x-budget-status :used="$summary->spent()" :limit="$summary->budget" bar />
+        </x-stat-card>
+        <x-stat-card label="Tersisa" icon="balance">
             <p class="figure"><x-rupiah :amount="$summary->remaining()" /></p>
-            <p class="figure-note">Bulan sudah berjalan {{ $summary->monthProgress() }}%</p>
-        </section>
+            <p class="figure-note">Untuk {{ $summary->daysLeft() }} hari lagi. Bulan sudah berjalan {{ $summary->monthProgress() }}%.</p>
+        </x-stat-card>
     </div>
-
-    @include('partials.warnings')
 
     <section class="card">
         <header class="card-heading">
-            <div><h2>Budget per kategori</h2><p>Bagi budget bulanan ke kategori yang ingin kamu jaga.</p></div>
-            <a href="{{ route('budgets.categories.create', $budget) }}">Tambah kategori</a>
+            <div><h2>Budget per kategori</h2><p>Batasi pengeluaran untuk kategori tertentu, misalnya Makanan.</p></div>
+            @if ($summary->budgetedCategories()->isNotEmpty())
+                <a class="button primary-button" href="{{ route('budgets.categories.create', $budget) }}"><x-icon name="plus" /> Tambah budget kategori</a>
+            @endif
         </header>
 
         @if ($summary->budgetedCategories()->isEmpty())
-            <p class="empty-note">Belum ada budget kategori. Bagian ini boleh dikosongkan.</p>
+            <div class="empty-state empty-state--inside">
+                <x-icon-tile name="tag" />
+                <h3>Belum ada budget kategori</h3>
+                <p>Kamu bisa membagi <x-rupiah :amount="$summary->budget" /> ke beberapa kategori supaya lebih mudah dijaga. Langkah ini opsional.</p>
+                <a class="button primary-button" href="{{ route('budgets.categories.create', $budget) }}"><x-icon name="plus" /> Tambah budget kategori</a>
+            </div>
         @else
+            <dl class="split-summary">
+                <div><dt>Sudah dibagi ke kategori</dt><dd><x-rupiah :amount="$summary->budget - $summary->unallocated()" /></dd></div>
+                <div><dt>Belum dibagi</dt><dd><x-rupiah :amount="$summary->unallocated()" /></dd></div>
+            </dl>
             <ul class="category-list">
                 @foreach ($summary->budgetedCategories() as $category)
                     <li class="budget-item">
+                        <x-category-icon :name="$category->name" />
                         <div>
                             <div class="category-line">
                                 <h3>{{ $category->name }}</h3>
@@ -67,9 +74,23 @@
                 @endforeach
             </ul>
         @endif
-
-        @if ($summary->spentWithoutCategoryBudget() > 0)
-            <p class="empty-note">Pengeluaran di kategori lain yang tidak punya budget: <x-rupiah :amount="$summary->spentWithoutCategoryBudget()" />.</p>
-        @endif
     </section>
+
+    @if ($summary->categoriesWithoutBudget()->isNotEmpty())
+        <section class="card">
+            <h2>Belanja tanpa budget kategori</h2>
+            <p class="figure-note">Total <x-rupiah :amount="$summary->categoriesWithoutBudget()->sum('spent')" />. Tetap mengurangi budget bulanan, tetapi kategorinya belum punya batas.</p>
+            <ul class="item-list">
+                @foreach ($summary->categoriesWithoutBudget() as $category)
+                    <li>
+                        <x-category-icon :name="$category->name" />
+                        <span>{{ $category->name }}<small>Terpakai <x-rupiah :amount="$category->spent" /></small></span>
+                        @if ($summary->unallocated() > 0)
+                            <a class="button" href="{{ route('budgets.categories.create', ['budget' => $budget, 'category' => $category->id]) }}">Beri budget<span class="sr-only"> untuk {{ $category->name }}</span></a>
+                        @endif
+                    </li>
+                @endforeach
+            </ul>
+        </section>
+    @endif
 @endsection

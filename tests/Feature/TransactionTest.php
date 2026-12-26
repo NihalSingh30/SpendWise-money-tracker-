@@ -133,7 +133,7 @@ class TransactionTest extends TestCase
 
         // Halaman 2 menjadi kosong, jadi user diarahkan ke halaman terakhir yang masih berisi.
         $this->followingRedirects()->delete("/transactions/{$transactions[0]->id}")
-            ->assertSee('Transaksi berhasil dihapus.')->assertSee('15 transaksi');
+            ->assertSee('Transaksi sudah dihapus.')->assertSee('15 transaksi');
     }
 
     public function test_other_users_transactions_cannot_be_reached(): void
@@ -176,7 +176,8 @@ class TransactionTest extends TestCase
         $this->assertList('type=salah&category_id=abc&from=kemarin&sort=acak&q[]=x', ['Kiriman ibu', 'Nasi goreng', 'Kopi susu']);
 
         $this->get('/transactions?q=tidakada')->assertSee('Tidak ada transaksi yang cocok');
-        $this->get('/transactions?type=income&from=2026-12-01&sort=oldest')->assertSee('Filter dan urutan (2 aktif)');
+        $this->get('/transactions?type=income&from=2026-12-01&sort=oldest')->assertSee('Filter transaksi (2 aktif)');
+        $this->get('/transactions')->assertSeeInOrder(['Filter transaksi', 'Jenis', 'Kategori', 'Dari tanggal', 'Sampai tanggal', 'Urutkan', 'Cari deskripsi', 'Terapkan']);
     }
 
     public function test_list_is_paginated_and_keeps_the_filter(): void

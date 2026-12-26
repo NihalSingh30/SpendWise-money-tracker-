@@ -17,7 +17,17 @@
 
             <x-text-input name="name" label="Nama kategori" :value="$category->name" maxlength="50" />
 
-            @if ($isUsed)
+            @isset($backUrl)
+                <input type="hidden" name="from" value="{{ request('from') }}">
+            @endisset
+
+            @if (isset($backUrl) && request('from') === 'budget')
+                <div>
+                    <input type="hidden" name="type" value="expense">
+                    <p>Jenis: Pengeluaran</p>
+                    <p class="form-note">Budget hanya untuk kategori pengeluaran.</p>
+                </div>
+            @elseif ($isUsed)
                 <div>
                     <input type="hidden" name="type" value="{{ $category->type }}">
                     <p>Jenis: {{ $category->type === 'expense' ? 'Pengeluaran' : 'Pemasukan' }}</p>
@@ -34,8 +44,8 @@
             </div>
 
             <div class="form-actions">
-                <button class="button primary-button" type="submit">Simpan</button>
-                <a class="button" href="{{ route("{$routePrefix}.index") }}">Batal</a>
+                <button class="button primary-button" type="submit">{{ isset($backUrl) ? 'Simpan dan lanjutkan' : 'Simpan' }}</button>
+                <a class="button" href="{{ $backUrl ?? route("{$routePrefix}.index") }}">Batal</a>
             </div>
         </form>
     </section>
